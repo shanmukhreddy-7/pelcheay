@@ -2,13 +2,15 @@
 
 # 🎆 PELCHEY · పేల్చేయ్
 
+### 🎮 Play on Vercel · [pelchey.vercel.app](https://pelchey.vercel.app/)
+
 **Tension enduku mama? Pelchey!**
 
 Take a break and light up the SRM AP skyline. No timers, no scores, just fireworks.
 
-[**🪔 Play PELCHEY**](https://pelchey.vercel.app/) · [**💜 About the game**](https://pelchey.vercel.app/about.html)
+[**💜 About the game**](https://pelchey.vercel.app/about.html)
 
-![Pink and turquoise fireworks above the SRM AP courtyard](preview.jpg)
+[![Pink and turquoise fireworks above the SRM AP courtyard](preview.jpg)](https://pelchey.vercel.app/)
 
 </div>
 
