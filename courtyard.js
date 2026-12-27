@@ -58,24 +58,90 @@ function paintNight(w, h, horizon) {
             x+=size;
         }
     }
-    // Domes and minarets along the old city skyline.
-    function tower(x,y,r) {
-        rect(x-r,y,2*r,horizon-y,'#16132d');
-        rect(x-r-3,y,2*r+6,2,'#f5a16d');
-        rect(x-.7,y-r*2.4,1.4,r*2,'#251432');
-        dot(x,y-r*2.4,1.5,'#ffca77');
+    // Perspective view of SRM University–AP. Cache it with the night sky.
+    c.save();
+    const scale=Math.min(w/525,horizon/485);
+    c.translate(w/2-250*scale,horizon-7-230*scale);
+    c.scale(scale,scale);
+    function poly(fill,...points) {
         c.beginPath();
-        c.moveTo(x-r,y);
-        c.bezierCurveTo(x-1.4*r,y-r,x-.4*r,y-r,x,y-1.9*r);
-        c.bezierCurveTo(x+.4*r,y-r,x+1.4*r,y-r,x+r,y);
-        c.fillStyle='#17122d';
+        for (const [x,y] of points) c.lineTo(x,y);
+        c.closePath();
+        c.fillStyle=fill;
         c.fill();
-        for(let j=-1;j<=1;j++) rect(x+j*r*.56-1,y+6,2,7,'#ffbc6c');
     }
-    for(const x of [w*.16,w*.89]) {
-        const r=Math.min(22,w*.035,horizon*.05);
-        tower(x,horizon-r*2.8,r);
-        for(const side of [-1,1]) tower(x+side*r*1.55,horizon-r*4.5,r*.29);
+    function line(a,b,color,weight=1) {
+        c.strokeStyle=color;
+        c.lineWidth=weight;
+        c.beginPath();
+        c.moveTo(...a);
+        c.lineTo(...b);
+        c.stroke();
+    }
+    const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+    const left=[4,150], peak=[215,5], right=[494,76], rear=[251,176];
+    const roof=c.createLinearGradient(0,15,0,155);
+    roof.addColorStop(0,'#946375');
+    roof.addColorStop(.6,'#40233e');
+    roof.addColorStop(1,'#21182e');
+    poly(roof,left,peak,right,rear);
+    for(let i=0;i<=20;i++){
+        const t=i/20;
+        const ink=i%4?'#29193288':'#ffb77e8a';
+        line(blend(left,peak,t),blend(rear,right,t),ink);
+        line(blend(peak,right,t),blend(left,rear,t),ink);
+    }
+    line(left,peak,'#ffcb8c',2);
+    line(peak,right,'#ffcb8c',2);
+    // Recessed entrance, sandstone screens and glazed stairwells.
+    rect(36,155,178,77,'#493049');
+    for(let x=46;x<204;x+=19) rect(x,184,16,44,'#ffb369');
+    poly('#392339',[140,111],[230,60],[373,91],[373,230],[140,230]);
+    poly('#976976',[143,123],[231,81],[231,230],[143,230]);
+    poly('#dfb1a0',[231,81],[312,95],[312,230],[231,230]);
+    poly('#895565',[312,86],[366,97],[366,230],[312,230]);
+    poly('#cca39b',[366,110],[427,122],[427,230],[366,230]);
+    for(let x=316;x<365;x+=6) line([x,100],[x,230],'#43294590');
+    for(let y=109;y<225;y+=9) line([313,y],[366,y+7],'#ffc39555');
+    for(const x of [161,196,369]){
+        const top=x===369?124:128-(x-151)*.46;
+        for(let j=0;j<4;j++){
+            const y=top+j*26;
+            rect(x-2,y-2,18,26,'#d8b1b0');
+            rect(x,y,14,22,random()<.42?'#ffcd86':'#30486a');
+            rect(x+6,y,1,22,'#241932');
+            rect(x,y+15,14,1,'#241932');
+        }
+    }
+    // Steel columns flare out just beneath the canopy.
+    for(const [x,y] of [[57,145],[110,120],[157,99],[222,53],[307,73],[376,87],[436,100]]){
+        line([x,y],[x+6,230],'#271933',5);
+        line([x,y],[x+6,230],'#e6b09b',2.5);
+        for(let j=-2;j<=2;j++) line([x,y+14],[x+j*7,y-5+Math.abs(j)*2],'#ffd4a0',1.3);
+        glow(x,y,22,'#ffa44999');
+        dot(x,y,2,'#fff7bb');
+    }
+    // Freestanding illuminated campus sign.
+    rect(23,145,147,47,'#251f39');
+    rect(25,147,143,42,'#fff0ce');
+    dot(46,168,14,'#ab7834');
+    dot(46,168,11,'#252443');
+    dot(46,168,8,'#fcce71');
+    c.textAlign='center';
+    c.fillStyle='#201932';
+    c.font='bold 30px Georgia, serif';
+    c.fillText('SRM',112,172);
+    c.font='bold 11px sans-serif';
+    c.fillText('UNIVERSITY AP',112,184);
+    c.restore();
+
+    // Low trees frame the academic block without hiding the sign.
+    for(let x=0;x<w;x+=12+random()*14){
+        const r=(Math.abs(x-w/2)<232*scale?8:17)*scale;
+        const y=horizon-7-r*random();
+        for(let i=0;i<14;i++){
+            dot(x+random()*r*2-r,y-r*random(),r*.55,i<5?'#456053':'#162839');
+        }
     }
     const floor=c.createLinearGradient(0,horizon,0,h);
     floor.addColorStop(0,'#472139');
