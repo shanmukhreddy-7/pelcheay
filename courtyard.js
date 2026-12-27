@@ -58,9 +58,66 @@ function paintNight(w, h, horizon) {
             x+=size;
         }
     }
+    // Layer dormitories behind the academic buildings on narrow screens.
+    const compact=w<760 && w<h*1.2;
+    const scale=Math.min(w/(compact?770:1020),horizon/490);
+    const span=Math.min(w,1420);
+    const blockBase=horizon-8;
+    function campusBlock(name,center,bw,bh,hostel,accent) {
+        c.save();
+        c.translate(center-bw/2,blockBase-bh);
+        const edge=bw*.14;
+        const face=bw-edge;
+        const band=Math.max(13,Math.min(21,bh*.16));
+        const rows=hostel?9:5;
+        const cols=hostel?6:4;
+        const dy=(bh-band)/rows, dx=face/(cols+1);
+        const wall=c.createLinearGradient(0,0,0,bh);
+        wall.addColorStop(0,hostel?'#c5b3c3':'#ead0c1');
+        wall.addColorStop(1,'#645572');
+        poly('#493451',[face,0],[bw,edge*.48],[bw,bh],[face,bh]);
+        rect(0,0,face,bh,wall);
+        rect(face*.14,-5,face*.24,5,'#8a798e');
+        rect(face*.54,-4,face*.35,4,'#61536d');
+        rect(0,0,face,band,'#211d40');
+        rect(0,0,face,1.5,accent);
+        c.fillStyle='#fff3d6';
+        c.font='bold '+Math.min(band*.69,face/(name.length*.69))+'px sans-serif';
+        c.textAlign='center';
+        c.fillText(name,face/2,band*.78,face-3);
+        for(let j=0;j<rows;j++){
+            const y=band+dy*j;
+            for(let i=0;i<cols;i++){
+                const x=dx*(i+.15+(i>=cols/2?1:0));
+                rect(x,y+dy*.19,dx*.7,dy*.59,random()<.39?'#ffcd8d':'#273452');
+                rect(x+dx*.31,y+dy*.19,1,dy*.59,'#584760');
+            }
+            rect(face+edge*.25,y+dy*.38,edge*.46,dy*.37,'#1d1c38');
+            if(hostel) {
+                rect(-1,y+dy*.72,face+2,dy*.27,'#b8a6bb');
+                rect(-1,y+dy*.71,face+2,1,'#fff0cf');
+            } else {
+                rect(0,y+dy*.88,face,dy*.12,'#574261');
+            }
+        }
+        rect(dx*cols/2,band,dx,bh-band,hostel?'#60445d':'#263956');
+        rect(dx*cols/2,band,1.5,bh-band,accent);
+        if(!hostel) {
+            for(let k=0;k<3;k++) rect(face+edge*k/3,edge*.5,1.4,bh,accent);
+        }
+        c.restore();
+    }
+    const wing=span*(compact ? .245:.165);
+    const rise=Math.min(horizon*.45,span*.36);
+    for(const side of [-1,1]) {
+        const mid=w/2;
+        campusBlock(side<0?'GANGA':'VEDAVATHI',mid+side*span*(compact ? .26:.39),
+            wing,rise*(compact?1.2:1.04),true,'#ffbb7a');
+        campusBlock(side<0?'SR BLOCK':'CV RAMAN',mid+side*span*(compact ? .375:.25),
+            wing,rise*.76,false,side<0?'#79edf1':'#ffac91');
+    }
     // Perspective view of SRM University–AP. Cache it with the night sky.
     c.save();
-    const scale=Math.min(w/525,horizon/485);
     c.translate(w/2-250*scale,horizon-7-230*scale);
     c.scale(scale,scale);
     function poly(fill,...points) {
@@ -168,10 +225,72 @@ function paintNight(w, h, horizon) {
 
 // Configurations are shared by the dock, launcher drawing and simulation.
 const launchers = {
+    lotus: {name:'Lotus', color:'#ff659f', count:1, interval:1, tubes:1, display:true},
+    helix: {name:'Helix', color:'#53ecff', count:1, interval:1, tubes:2, display:true},
+    meteor: {name:'Meteors', color:'#ffaf47', count:5, interval:14, tubes:3, display:true},
     fan: {name:'Sky Fan', color:'#44e8d6', count:7, interval:8, tubes:5},
     candle: {name:'Roman Candle', color:'#ff6499', count:8, interval:21, tubes:1},
     wheel: {name:'Star Wheel', color:'#b891ff', duration:230}
 };
+
+// Each special launcher aims inward so even edge placements have room to bloom.
+function launchDisplay(item,n) {
+    const spec=launchers[item.type];
+    const y=item.y-32;
+    const x=item.x*.46+width*.27+(n-(spec.count-1)/2)*Math.min(78,width*.105);
+    const target=height*(item.type==='meteor' ? .18+.04*(n%2) : .27);
+    const frames=Math.min(62,Math.floor(Math.sqrt(Math.max(1,y-target)/.08)));
+    const vy=(target-y)/frames-.04*(frames-1);
+    const shell=new AerialShell(item.x,y,(x-item.x)/frames,vy,target,.65,item.type);
+    shell.wobbleAmp=0;
+    shell.color=spec.color;
+    shell.flightTime=frames;
+    shell.age=0;
+    aerialShells.push(shell);
+}
+
+// Two coloured stars wind around the advancing shell. The envelope closes at the apex.
+function helixTrail(shell) {
+    const u=++shell.age/shell.flightTime;
+    const radius=Math.sin(Math.PI*u)*Math.min(42,width*.075);
+    for(const sign of [-1,1]){
+        const x=shell.x+sign*Math.sin(6*Math.PI*u)*radius;
+        const color=sign>0?'#62f6ff':'#ff77ed';
+        sparks.push(new Spark(x,shell.y,0,.4,color,4,.033,.018,.96));
+        sparks.push(new Spark(x,shell.y,Math.random()-.5,1.6,'#ffffcf',1.6,.055,.04));
+    }
+}
+
+function burstDisplay(shell) {
+    const {x,y,burstType}=shell;
+    const size=Math.min(1,width/490,height/680);
+    if(burstType==='meteor'){
+        // Prograde streaks with staggered glitter and fragmenting tips.
+        for(let i=0;i<16;i++){
+            const v=(3+Math.random()*4)*size;
+            sparks.push(new Spark(x,y,(-.63+Math.random()*.52)*v,(Math.random()-.5)*6*size,
+                ['#ffbe51','#ff8358','#fffab8'][i%3],3,.009+Math.random()*.005,.115,.993,
+                {tail:true,crackle:i%3===0}));
+        }
+        return;
+    }
+    const lotus=burstType==='lotus';
+    for(let layer=0;layer<3;layer++){
+        const count=lotus?112:62;
+        for(let i=0;i<count;i++){
+            const a=i*2*Math.PI/count;
+            const angle=a+layer*.39;
+            const r=size*(lotus?(5.5+2.4*Math.cos(8*a))*(1-layer*.28):6.7-layer*.86);
+            const vx=Math.cos(angle)*r;
+            const vy=Math.sin(angle)*r*(lotus?1:.38);
+            const tilt=lotus?0:(layer-1)*1.05;
+            const color=(lotus?['#ff558c','#ffb2d7','#ffdc51']:['#4befff','#b396ff','#ff7cee'])[layer];
+            sparks.push(new Spark(x,y,vx*Math.cos(tilt)-vy*Math.sin(tilt),
+                vx*Math.sin(tilt)+vy*Math.cos(tilt)-.7,color,2.5,.011,.039,.967,
+                {tail:i%9===0,strobe:layer===2 && i%3===0}));
+        }
+    }
+}
 
 function fireLauncher(item) {
     const spec = launchers[item.type];
@@ -197,7 +316,9 @@ function fireLauncher(item) {
     const n=t/spec.interval;
     const y=item.y-32;
     audio.playTubeThump();
-    if(item.type==='fan') {
+    if(spec.display) {
+        launchDisplay(item,n);
+    } else if(item.type==='fan') {
         // Solve the discrete ballistic arc to reach each point along a fan.
         const spread=n/3-1;
         const frames=49;
@@ -234,6 +355,26 @@ function drawLauncher(c,item) {
     c.fillRect(-15,-5,30,6);
     c.strokeRect(-15,-5,30,6);
     c.fillStyle=spec.color;
+    if(spec.display) {
+        c.save();
+        c.translate(0,-23);
+        c.fillStyle='#211731';
+        c.strokeStyle=spec.color;
+        c.lineWidth=2;
+        c.beginPath();
+        c.roundRect(-18,-14,36,32,5);
+        c.fill();
+        c.stroke();
+        c.scale(.72,.72);
+        c.translate(-24,-24);
+        if (!spec.icon) {
+            const path=document.querySelector(`[data-tool="${item.type}"] path`);
+            spec.icon=new Path2D(path.getAttribute('d'));
+        }
+        c.stroke(spec.icon);
+        c.restore();
+        return;
+    }
     if(item.type==='wheel'){
         c.translate(0,-21);
         c.rotate(item.spinAngle);

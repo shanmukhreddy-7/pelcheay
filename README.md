@@ -13,6 +13,9 @@ The interactive arsenal provides authentic representations of traditional Indian
 
 | Instrument | Class | Mechanics & Visual Character |
 |---|---|---|
+| **Lotus** | Aerial | Three concentric layers of eight petals bloom in pink and gold. |
+| **Helix** | Aerial | Twin spirals merge and burst into three intersecting rings. |
+| **Meteors** | Aerial | Five shells release falling glitter trails with crackling tips. |
 | **Sky Fan** | Aerial | Seven staggered shells spread out along ballistic arcs. |
 | **Roman Candle** | Comets | Eight coloured stars climb, slow and split near their highest point. |
 | **Star Wheel** | Spinner | Opposing jets emit tangential sparks as the wheel accelerates and winds down. |
