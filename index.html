@@ -10,7 +10,7 @@
     <meta name="title" content="PELCHEY · Virtual Fireworks Playground">
     <meta name="description" content="Take a quick break with PELCHEY. Light virtual firecrackers, launch rockets and paint the night sky on your phone or laptop. No timers, scores or cleanup.">
     <meta name="keywords" content="diwali, deepavali, e-diwali, virtual diwali, diwali celebration, online diya, pooja diya, eco friendly diwali, green crackers, digital fireworks, phuljhari, anaar, chakri, canvas fireworks, web audio synthesizer, festival of lights">
-    <meta name="author" content="Shanmukh Reddy, Razeltech">
+    <meta name="author" content="Shanmukh Reddy">
     <meta name="robots" content="index, follow, max-image-preview:large">
         <!-- Favicon & PWA -->
     <link rel="icon" type="image/svg+xml" href="Animated_favicon.svg">
@@ -61,9 +61,9 @@
           "image": "https://pelchey.vercel.app/banner.svg",
           "screenshot": "https://pelchey.vercel.app/banner.svg",
           "author": {
-            "@type": "Organization",
-            "name": "Razeltech",
-            "url": "https://github.com/razeltech"
+            "@type": "Person",
+            "name": "Shanmukh Reddy",
+            "url": "https://github.com/shanmukhreddy-7"
           },
           "publisher": {
             "@type": "Person",
@@ -598,6 +598,16 @@
                 this.ctx = null;
                 this.muted = false;
                 this.noiseBuffer = null;
+                this.lastSound = Object.create(null);
+            }
+
+            // Coalesce near-simultaneous audio nodes of the same kind.
+            canPlay(kind, interval) {
+                if (this.muted || !this.ctx) return false;
+                const now = this.ctx.currentTime;
+                if (now - (this.lastSound[kind] ?? -Infinity) < interval) return false;
+                this.lastSound[kind] = now;
+                return true;
             }
 
             init() {
@@ -841,7 +851,7 @@
 
             // Aerial shell break: soft-edged crack, deep chest "dhoom", rolling echo off the buildings
             playBurstBoom(size = 1) {
-                if (this.muted || !this.ctx) return;
+                if (!this.canPlay('playBurstBoom', .045)) return;
                 const t = this.ctx.currentTime + 0.14; // sound lags the flash, like real distance
 
                 // Soft saturation so the low end hits without harshness
@@ -893,7 +903,7 @@
 
             // Sharp metallic spark pop
             playSparkPop(freq = 2800, vol = 0.04) {
-                if (this.muted || !this.ctx) return;
+                if (!this.canPlay('playSparkPop', .018)) return;
                 const now = this.ctx.currentTime;
                 const src = this.ctx.createBufferSource();
                 src.buffer = this.noiseBuffer;
@@ -1123,7 +1133,7 @@
 
             // Sizzling "Chit-Chit-Chit" Crackling Star Cluster Sound after Sky Bursts
             playChitChitCluster(count = 16, spreadDuration = 0.9) {
-                if (this.muted || !this.ctx) return;
+                if (!this.canPlay('playChitChitCluster', .12)) return;
                 const now = this.ctx.currentTime;
 
                 for (let i = 0; i < count; i++) {
@@ -1154,7 +1164,7 @@
             // Deep Mortar Tube Launch Thump (for 12, 30, 60 Multi-Shot Sky Repeaters)
             // Sky shot / mortar launch tube: muffled gas expulsion puff (broadband noise, zero synth sine drum)
             playTubeThump() {
-                if (this.muted || !this.ctx) return;
+                if (!this.canPlay('playTubeThump', .035)) return;
                 const now = this.ctx.currentTime;
 
                 const noise = this.noiseAt(now, 0.11);
@@ -1398,8 +1408,19 @@
          * 3. PARTICLE, SHOCKWAVE & AERIAL SHELL PHYSICS
          * ============================================================================
          */
+        const recycledSparks = [];
+        let sparkBudget = 2400;
+
+        function emitSpark(x, y, vx, vy, color, size, decay, gravity, drag, opts) {
+            // Thin short-lived embers first, leaving space for new bursts.
+            if (sparks.length > sparkBudget * .65 && decay >= .03 && Math.random() < .65) return;
+            const spark = recycledSparks.pop() || new Spark();
+            spark.reset(x, y, vx, vy, color, size, decay, gravity, drag, opts);
+            sparks.push(spark);
+        }
+
         class Spark {
-            constructor(x, y, vx, vy, color, size, decay, gravity = 0.15, drag = 0.985, opts = null) {
+            reset(x, y, vx, vy, color, size, decay, gravity = 0.15, drag = 0.985, opts = null) {
                 this.x = x;
                 this.y = y;
                 this.prevX = x;
@@ -1445,11 +1466,11 @@
                     for (let k = 0; k < 4; k++) {
                         const a = base + k * Math.PI / 2;
                         const sp = 2.4 + Math.random() * 0.8;
-                        sparks.push(new Spark(this.x, this.y, Math.cos(a) * sp, Math.sin(a) * sp, '#FFFBEB', 2.1, 0.032, 0.05, 0.95));
+                        emitSpark(this.x, this.y, Math.cos(a) * sp, Math.sin(a) * sp, '#FFFBEB', 2.1, 0.032, 0.05, 0.95);
                     }
                 }
                 if (this.tail && (++this.age % 2 === 0)) {
-                    sparks.push(new Spark(this.x, this.y, (Math.random() - 0.5) * 0.4, Math.random() * 0.4, this.color, 1.6, 0.05, 0.02, 0.9));
+                    emitSpark(this.x, this.y, (Math.random() - 0.5) * 0.4, Math.random() * 0.4, this.color, 1.6, 0.05, 0.02, 0.9);
                 }
 
                 // "Chit-Chit" Secondary Star Crackle Pop at end of trail!
@@ -1458,7 +1479,7 @@
                     for (let i = 0; i < 5; i++) {
                         const a = Math.random() * Math.PI * 2;
                         const s = 1.6 + Math.random() * 3.8;
-                        sparks.push(new Spark(
+                        emitSpark(
                             this.x,
                             this.y,
                             Math.cos(a) * s,
@@ -1468,7 +1489,7 @@
                             0.065,
                             0.05,
                             0.94
-                        ));
+                        );
                     }
                 }
             }
@@ -1478,6 +1499,12 @@
                 if (this.strobe && Math.random() < 0.32) return; // Twinkling glitter effect
 
                 ctx.globalAlpha = this.alpha;
+                // Avoid stroking a path and a white core for every tiny ember.
+                if (sparks.length > 850 && !this.isPaper && this.size <= 2.5) {
+                    ctx.fillStyle = this.color;
+                    ctx.fillRect(this.x, this.y, this.size, this.size);
+                    return;
+                }
 
                 // Red Paper Confetti Debris for 100/1K/5K/10K Wala Lads
                 if (this.isPaper) {
@@ -1635,7 +1662,7 @@
 
                 if (this.burstType === 'helix') helixTrail(this);
                 else for (let i = 0; i < 4; i++) {
-                    sparks.push(new Spark(
+                    emitSpark(
                         this.x + (Math.random() - 0.5) * 3,
                         this.y + 6,
                         -this.vx * 0.22 + (Math.random() - 0.5) * 1.5,
@@ -1644,7 +1671,7 @@
                         2.2,
                         0.048,
                         0.05
-                    ));
+                    );
                 }
 
                 // Detonate at target apex
@@ -1672,12 +1699,12 @@
                         const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.08;
                         const spd = (3.8 + Math.random() * 8.8) * s;
                         const col = DIWALI_COLORS[i % DIWALI_COLORS.length];
-                        sparks.push(new Spark(
+                        emitSpark(
                             this.x, this.y,
                             Math.cos(ang) * spd, Math.sin(ang) * spd,
                             col, 2.5, 0.014 + Math.random() * 0.01, 0.09, 0.975,
                             { crackle: i % 3 === 0, strobe: i % 2 === 0 }
-                        ));
+                        );
                     }
                     setTimeout(() => audio.playChitChitCluster(18, 0.75), 240);
                 }
@@ -1688,23 +1715,23 @@
                     for (let i = 0; i < outerCount; i++) {
                         const ang = (Math.PI * 2 * i) / outerCount;
                         const spd = 9.2 * s;
-                        sparks.push(new Spark(
+                        emitSpark(
                             this.x, this.y,
                             Math.cos(ang) * spd, Math.sin(ang) * spd,
                             this.color, 2.6, 0.015, 0.07, 0.972,
                             { strobe: true }
-                        ));
+                        );
                     }
                     const innerCount = Math.floor(36 * s);
                     for (let i = 0; i < innerCount; i++) {
                         const ang = (Math.PI * 2 * i) / innerCount + 0.08;
                         const spd = 5.4 * s;
-                        sparks.push(new Spark(
+                        emitSpark(
                             this.x, this.y,
                             Math.cos(ang) * spd, Math.sin(ang) * spd,
                             this.secondaryColor, 2.3, 0.016, 0.07, 0.972,
                             { crackle: i % 2 === 0 }
-                        ));
+                        );
                     }
                     setTimeout(() => audio.playChitChitCluster(14, 0.65), 280);
                 }
@@ -1716,12 +1743,12 @@
                         const ang = Math.random() * Math.PI * 2;
                         const spd = (2.5 + Math.random() * 8.2) * s;
                         const col = i % 4 === 0 ? '#FFF3B0' : (i % 2 === 0 ? '#FFD700' : '#FF9933');
-                        sparks.push(new Spark(
+                        emitSpark(
                             this.x, this.y,
                             Math.cos(ang) * spd, Math.sin(ang) * spd,
                             col, 2.4, 0.008 + Math.random() * 0.006, 0.14, 0.982,
                             { crackle: i % 5 === 0 }
-                        ));
+                        );
                     }
                     setTimeout(() => audio.playChitChitCluster(12, 0.85), 350);
                 }
@@ -1733,7 +1760,7 @@
                         const baseAng = (Math.PI * 2 * b) / branches + (Math.random() - 0.5) * 0.15;
                         for (let k = 1; k <= 8; k++) {
                             const spd = (k * 1.25) * s;
-                            sparks.push(new Spark(
+                            emitSpark(
                                 this.x, this.y,
                                 Math.cos(baseAng) * spd + (Math.random() - 0.5) * 0.5,
                                 Math.sin(baseAng) * spd + (Math.random() - 0.5) * 0.5,
@@ -1743,7 +1770,7 @@
                                 0.11,
                                 0.976,
                                 { crackle: k === 8 }
-                            ));
+                            );
                         }
                     }
                     setTimeout(() => audio.playChitChitCluster(14, 0.6), 260);
@@ -1759,12 +1786,12 @@
                             const frac = j / perArm;
                             const ang = (Math.PI * 2 * a) / arms + frac * 1.6;
                             const spd = (2.5 + frac * 8.5) * s;
-                            sparks.push(new Spark(
+                            emitSpark(
                                 this.x, this.y,
                                 Math.cos(ang) * spd, Math.sin(ang) * spd,
                                 armColor, 2.4, 0.014, 0.08, 0.975,
                                 { strobe: j % 2 === 0, crackle: j === perArm - 1 }
-                            ));
+                            );
                         }
                     }
                     setTimeout(() => audio.playChitChitCluster(15, 0.7), 250);
@@ -1782,13 +1809,13 @@
                     shockwaves.push(new Shockwave(cx, cy, 150 * s, g.cols[0]));
                     for (let i = 0; i < pts.length; i++) {
                         const col = g.cols[i % 3 === 0 ? 1 : 0];
-                        sparks.push(new Spark(cx, cy, (pts[i].x * W) / 17, (pts[i].y * W) / 17, col, 3.6, 0.0082, 0.01, 0.945,
-                            { strobe: i % 6 === 0, crackle: i % 40 === 0 }));
+                        emitSpark(cx, cy, (pts[i].x * W) / 17, (pts[i].y * W) / 17, col, 3.6, 0.0082, 0.01, 0.945,
+                            { strobe: i % 6 === 0, crackle: i % 40 === 0 });
                     }
                     for (let i = 0; i < 24; i++) {
                         const ang = Math.random() * Math.PI * 2;
                         const spd = 3 + Math.random() * 6;
-                        sparks.push(new Spark(cx, cy, Math.cos(ang) * spd, Math.sin(ang) * spd, '#FFF3B0', 2, 0.03, 0.05, 0.95));
+                        emitSpark(cx, cy, Math.cos(ang) * spd, Math.sin(ang) * spd, '#FFF3B0', 2, 0.03, 0.05, 0.95);
                     }
                     setTimeout(() => audio.playChitChitCluster(16, 0.9), 900);
                 }
@@ -1803,7 +1830,7 @@
                             const t = (i / n) * Math.PI * 2;
                             const hx = 16 * Math.pow(Math.sin(t), 3);
                             const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-                            sparks.push(new Spark(this.x, this.y, hx * k, hy * k, col, 2.7, 0.016, 0.012, 0.965, { strobe: layer === 1, crackle: i % 9 === 0 }));
+                            emitSpark(this.x, this.y, hx * k, hy * k, col, 2.7, 0.016, 0.012, 0.965, { strobe: layer === 1, crackle: i % 9 === 0 });
                         }
                     }
                     setTimeout(() => audio.playChitChitCluster(10, 0.6), 300);
@@ -1816,7 +1843,7 @@
                         const ang = (Math.PI * 2 * i) / n;
                         const spd = (4.8 + Math.random() * 4.6) * s;
                         const col = i < n / 2 ? '#FF9933' : '#10B981';
-                        sparks.push(new Spark(this.x, this.y, Math.cos(ang) * spd, Math.sin(ang) * spd, col, 2.6, 0.015, 0.07, 0.972, { strobe: i % 3 === 0, crackle: i % 8 === 0 }));
+                        emitSpark(this.x, this.y, Math.cos(ang) * spd, Math.sin(ang) * spd, col, 2.6, 0.015, 0.07, 0.972, { strobe: i % 3 === 0, crackle: i % 8 === 0 });
                     }
                     setTimeout(() => audio.playChitChitCluster(12, 0.7), 280);
                 }
@@ -1827,7 +1854,7 @@
                     for (let i = 0; i < n; i++) {
                         const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.1;
                         const spd = (6 + Math.random() * 2.2) * s;
-                        sparks.push(new Spark(this.x, this.y, Math.cos(ang) * spd, Math.sin(ang) * spd, i % 2 ? '#FFD700' : this.color, 3.0, 0.012, 0.06, 0.975, { cross: 0.5 }));
+                        emitSpark(this.x, this.y, Math.cos(ang) * spd, Math.sin(ang) * spd, i % 2 ? '#FFD700' : this.color, 3.0, 0.012, 0.06, 0.975, { cross: 0.5 });
                     }
                     setTimeout(() => audio.playChitChitCluster(22, 0.7), 520);
                 }
@@ -1839,7 +1866,7 @@
                     for (let i = 0; i < n; i++) {
                         const ang = (Math.PI * 2 * i) / n;
                         const spd = (3 + Math.random() * 6) * s;
-                        sparks.push(new Spark(bx, by, Math.cos(ang) * spd, Math.sin(ang) * spd, this.color, 2.6, 0.015, 0.08, 0.974, { strobe: i % 2 === 0 }));
+                        emitSpark(bx, by, Math.cos(ang) * spd, Math.sin(ang) * spd, this.color, 2.6, 0.015, 0.08, 0.974, { strobe: i % 2 === 0 });
                     }
                     setTimeout(() => {
                         audio.playBurstBoom(0.65 * s);
@@ -1848,12 +1875,12 @@
                         shockwaves.push(new Shockwave(bx, by, 120 * s, col2));
                         for (let i = 0; i < 60; i++) {
                             const ang = (Math.PI * 2 * i) / 60;
-                            sparks.push(new Spark(bx, by, Math.cos(ang) * 7.5 * s, Math.sin(ang) * 7.5 * s, col2, 2.5, 0.016, 0.07, 0.972, { crackle: i % 4 === 0 }));
+                            emitSpark(bx, by, Math.cos(ang) * 7.5 * s, Math.sin(ang) * 7.5 * s, col2, 2.5, 0.016, 0.07, 0.972, { crackle: i % 4 === 0 });
                         }
                         for (let i = 0; i < 30; i++) {
                             const ang = Math.random() * Math.PI * 2;
                             const spd = (1.5 + Math.random() * 3.5) * s;
-                            sparks.push(new Spark(bx, by, Math.cos(ang) * spd, Math.sin(ang) * spd, '#FFF3B0', 2.2, 0.018, 0.06, 0.972, { strobe: true }));
+                            emitSpark(bx, by, Math.cos(ang) * spd, Math.sin(ang) * spd, '#FFF3B0', 2.2, 0.018, 0.06, 0.972, { strobe: true });
                         }
                         audio.playChitChitCluster(12, 0.6);
                     }, 380);
@@ -1864,13 +1891,13 @@
                     for (let i = 0; i < 34; i++) {
                         const ang = Math.random() * Math.PI * 2;
                         const spd = (1.5 + Math.random() * 4) * s;
-                        sparks.push(new Spark(this.x, this.y, Math.cos(ang) * spd, Math.sin(ang) * spd, this.color, 2.5, 0.015, 0.05, 0.97));
+                        emitSpark(this.x, this.y, Math.cos(ang) * spd, Math.sin(ang) * spd, this.color, 2.5, 0.015, 0.05, 0.97);
                     }
                     const tilt = -0.45, ct = Math.cos(tilt), st = Math.sin(tilt);
                     for (let i = 0; i < 60; i++) {
                         const th = (Math.PI * 2 * i) / 60;
                         const vx = Math.cos(th) * 9.5 * s, vy = Math.sin(th) * 9.5 * s * 0.26;
-                        sparks.push(new Spark(this.x, this.y, vx * ct - vy * st, vx * st + vy * ct, this.secondaryColor, 2.7, 0.014, 0.035, 0.972, { strobe: i % 2 === 0 }));
+                        emitSpark(this.x, this.y, vx * ct - vy * st, vx * st + vy * ct, this.secondaryColor, 2.7, 0.014, 0.035, 0.972, { strobe: i % 2 === 0 });
                     }
                     setTimeout(() => audio.playChitChitCluster(10, 0.6), 300);
                 }
@@ -1881,7 +1908,7 @@
                     for (let i = 0; i < n; i++) {
                         const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.25;
                         const spd = (5 + Math.random() * 3.5) * s;
-                        sparks.push(new Spark(this.x, this.y, Math.cos(ang) * spd, Math.sin(ang) * spd, i % 2 ? '#FFF3B0' : '#FFD700', 3.4, 0.0105, 0.1, 0.982, { tail: true, crackle: true }));
+                        emitSpark(this.x, this.y, Math.cos(ang) * spd, Math.sin(ang) * spd, i % 2 ? '#FFF3B0' : '#FFD700', 3.4, 0.0105, 0.1, 0.982, { tail: true, crackle: true });
                     }
                     setTimeout(() => audio.playChitChitCluster(14, 0.8), 700);
                 }
@@ -1893,7 +1920,7 @@
                     for (let i = 0; i < n; i++) {
                         const ang = Math.random() * Math.PI * 2;
                         const spd = (2 + Math.random() * 7.5) * s;
-                        sparks.push(new Spark(this.x, this.y, Math.cos(ang) * spd, Math.sin(ang) * spd, cols[i % 3], 2.3, 0.011, 0.05, 0.975, { strobe: true, crackle: i % 2 === 0 }));
+                        emitSpark(this.x, this.y, Math.cos(ang) * spd, Math.sin(ang) * spd, cols[i % 3], 2.3, 0.011, 0.05, 0.975, { strobe: true, crackle: i % 2 === 0 });
                     }
                     setTimeout(() => audio.playChitChitCluster(30, 1.2), 250);
                 }
@@ -1905,12 +1932,12 @@
                         const ang = Math.random() * Math.PI * 2;
                         const spd = (3.5 + Math.random() * 7.8) * s;
                         const col = DIWALI_COLORS[Math.floor(Math.random() * DIWALI_COLORS.length)];
-                        sparks.push(new Spark(
+                        emitSpark(
                             this.x, this.y,
                             Math.cos(ang) * spd, Math.sin(ang) * spd,
                             col, 2.7, 0.018 + Math.random() * 0.01, 0.08, 0.97,
                             { crackle: true, strobe: true }
-                        ));
+                        );
                     }
                     setTimeout(() => audio.playChitChitCluster(26, 0.95), 180);
                 }
@@ -2089,7 +2116,7 @@
                 for (let i = 0; i < 12; i++) {
                     const ang = Math.random() * Math.PI * 2;
                     const spd = 1 + Math.random() * 4;
-                    sparks.push(new Spark(tip.x, tip.y, Math.cos(ang) * spd, Math.sin(ang) * spd, '#FFD700', 2, 0.05));
+                    emitSpark(tip.x, tip.y, Math.cos(ang) * spd, Math.sin(ang) * spd, '#FFD700', 2, 0.05);
                 }
             }
 
@@ -2128,7 +2155,7 @@
                         const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.6;
                         const spd = 7 + Math.random() * 14;
                         const col = DIWALI_COLORS[Math.floor(Math.random() * DIWALI_COLORS.length)];
-                        sparks.push(new Spark(this.x, this.y - 20, Math.cos(ang) * spd, Math.sin(ang) * spd, col, 2.5 + Math.random() * 1.5, 0.012 + Math.random() * 0.008, 0.22, 0.98, { tail: true, crackle: Math.random() < 0.6 }));
+                        emitSpark(this.x, this.y - 20, Math.cos(ang) * spd, Math.sin(ang) * spd, col, 2.5 + Math.random() * 1.5, 0.012 + Math.random() * 0.008, 0.22, 0.98, { tail: true, crackle: Math.random() < 0.6 });
                     }
                     this.state = 'done';
                 } else if (this.type === 'anaar') {
@@ -2142,7 +2169,7 @@
                     for (let i = 0; i < 16; i++) {
                         const ang = -Math.PI * (0.1 + Math.random() * 0.8);
                         const spd = 3 + Math.random() * 9;
-                        sparks.push(new Spark(this.x, this.y - 10, Math.cos(ang) * spd, Math.sin(ang) * spd, i % 3 ? '#15803D' : '#DC2626', 2.6, 0.02, 0.26, 0.95, { isPaper: true }));
+                        emitSpark(this.x, this.y - 10, Math.cos(ang) * spd, Math.sin(ang) * spd, i % 3 ? '#15803D' : '#DC2626', 2.6, 0.02, 0.26, 0.95, { isPaper: true });
                     }
 
                     shockwaves.push(new Shockwave(this.x, this.y - 10, 260, '#FFD700'));
@@ -2152,7 +2179,7 @@
                         const ang = Math.random() * Math.PI * 2;
                         const spd = 2 + Math.random() * 16;
                         const col = DIWALI_COLORS[Math.floor(Math.random() * DIWALI_COLORS.length)];
-                        sparks.push(new Spark(
+                        emitSpark(
                             this.x,
                             this.y - 10,
                             Math.cos(ang) * spd,
@@ -2161,7 +2188,7 @@
                             1.8 + Math.random() * 2.5,
                             0.014 + Math.random() * 0.02,
                             0.18
-                        ));
+                        );
                     }
                     this.state = 'done';
                 } else if (this.type === 'rocket') {
@@ -2224,7 +2251,7 @@
                     for (let i = 0; i < 8; i++) {
                         const ang = -Math.PI / 2 + (Math.random() - 0.5) * 0.6;
                         const spd = 2 + Math.random() * 5;
-                        sparks.push(new Spark(tubeX, tubeY, Math.cos(ang) * spd, Math.sin(ang) * spd, '#FFD700', 1.8, 0.06, 0.1));
+                        emitSpark(tubeX, tubeY, Math.cos(ang) * spd, Math.sin(ang) * spd, '#FFD700', 1.8, 0.06, 0.1);
                     }
 
                     const launchVy = -(11.5 + Math.random() * 3.5) - (finale ? 1 : 0);
@@ -2263,7 +2290,7 @@
                     for (let i = 0; i < 3; i++) {
                         const ang = Math.random() * Math.PI * 2;
                         const spd = 0.8 + Math.random() * 3.2;
-                        sparks.push(new Spark(
+                        emitSpark(
                             tip.x,
                             tip.y,
                             Math.cos(ang) * spd,
@@ -2272,7 +2299,7 @@
                             1.6,
                             0.06,
                             0.1
-                        ));
+                        );
                     }
                     if (Math.random() < 0.45) audio.playSparkPop(3400, 0.03);
 
@@ -2287,7 +2314,7 @@
                     if (launchers[this.type]) return fireLauncher(this);
                     if (this.type === 'diya') {
                         if (Math.random() < 0.08) {
-                            sparks.push(new Spark(
+                            emitSpark(
                                 this.x + 18 + (Math.random() - 0.5) * 3,
                                 this.y - 18,
                                 (Math.random() - 0.5) * 0.4,
@@ -2296,7 +2323,7 @@
                                 1.5,
                                 0.03,
                                 -0.02
-                            ));
+                            );
                         }
                     } else if (this.type === 'chakri') {
                         this.activeTimer--;
@@ -2310,7 +2337,7 @@
                             const tangAngle = this.spinAngle + (i * Math.PI * 0.5) + (Math.random() - 0.5) * 0.3;
                             const spd = 4 + Math.random() * 7;
                             const col = i % 2 === 0 ? '#FFD700' : '#FF6B00';
-                            sparks.push(new Spark(
+                            emitSpark(
                                 this.x + Math.cos(tangAngle) * 14,
                                 this.y + Math.sin(tangAngle) * 8,
                                 Math.cos(tangAngle) * spd,
@@ -2319,7 +2346,7 @@
                                 2.1,
                                 0.032,
                                 0.05
-                            ));
+                            );
                         }
                         if (Math.random() < 0.35) audio.playSparkPop(2600, 0.025);
                         if (this.activeTimer <= 0) this.state = 'done';
@@ -2337,7 +2364,7 @@
                             const tangAngle = this.spinAngle + (i * Math.PI * 0.33) + (Math.random() - 0.5) * 0.25;
                             const spd = 6 + Math.random() * 11;
                             const col = i % 3 === 0 ? '#FEF08A' : (i % 3 === 1 ? '#F59E0B' : '#EF4444');
-                            sparks.push(new Spark(
+                            emitSpark(
                                 this.x + Math.cos(tangAngle) * 22,
                                 this.y + Math.sin(tangAngle) * 11,
                                 Math.cos(tangAngle) * spd,
@@ -2348,7 +2375,7 @@
                                 0.04,
                                 0.98,
                                 { crackle: Math.random() < 0.15 }
-                            ));
+                            );
                         }
                         if (Math.random() < 0.45) audio.playSparkPop(3200, 0.03);
                         if (this.activeTimer <= 0) this.state = 'done';
@@ -2365,7 +2392,7 @@
                             const wingX = this.x + w * 14;
                             const wingY = this.y + 4;
                             const col = Math.random() < 0.5 ? '#06B6D4' : (Math.random() < 0.8 ? '#10B981' : '#FDE047');
-                            sparks.push(new Spark(wingX, wingY, (Math.random() - 0.5) * 2 + w * 1.5, 1 + Math.random() * 2.5, col, 1.8, 0.045, 0.08));
+                            emitSpark(wingX, wingY, (Math.random() - 0.5) * 2 + w * 1.5, 1 + Math.random() * 2.5, col, 1.8, 0.045, 0.08);
                         }
                         if (Math.random() < 0.35) audio.playSparkPop(2800, 0.02);
 
@@ -2375,7 +2402,7 @@
                             for (let i = 0; i < 28; i++) {
                                 const ang = Math.random() * Math.PI * 2;
                                 const spd = 2 + Math.random() * 6;
-                                sparks.push(new Spark(this.x, this.y, Math.cos(ang) * spd, Math.sin(ang) * spd, Math.random() < 0.5 ? '#06B6D4' : '#FDE047', 2.0, 0.035, 0.14, 0.96, { crackle: i % 4 === 0 }));
+                                emitSpark(this.x, this.y, Math.cos(ang) * spd, Math.sin(ang) * spd, Math.random() < 0.5 ? '#06B6D4' : '#FDE047', 2.0, 0.035, 0.14, 0.96, { crackle: i % 4 === 0 });
                             }
                             this.state = 'done';
                         }
@@ -2400,7 +2427,7 @@
                             const spread = (Math.random() - 0.5) * 0.52;
                             const angle = -Math.PI / 2 + spread;
                             const spd = (6.5 + Math.random() * 8.5) * plumeMult;
-                            sparks.push(new Spark(
+                            emitSpark(
                                 this.x,
                                 this.y - 48,
                                 Math.cos(angle) * spd,
@@ -2411,7 +2438,7 @@
                                 0.22,
                                 0.98,
                                 { crackle: elapsed > 190 && Math.random() < 0.3 }
-                            ));
+                            );
                         }
                         if (Math.random() < 0.5) audio.playSparkPop(2400, 0.03);
                         if (this.activeTimer <= 0) this.state = 'done';
@@ -2423,7 +2450,7 @@
                             const angle = -Math.PI / 2 + spread;
                             const spd = 7 + Math.random() * 9.5;
                             const col = Math.random() > 0.3 ? '#FFD700' : (Math.random() > 0.5 ? '#FFFBEB' : '#FF7B00');
-                            sparks.push(new Spark(
+                            emitSpark(
                                 this.x,
                                 this.y - 40,
                                 Math.cos(angle) * spd,
@@ -2432,7 +2459,7 @@
                                 2.2 + Math.random() * 1.5,
                                 0.016 + Math.random() * 0.012,
                                 0.24
-                            ));
+                            );
                         }
                         if (Math.random() < 0.5) audio.playSparkPop(2200, 0.03);
                         if (this.activeTimer <= 0) this.state = 'done';
@@ -2472,13 +2499,13 @@
                                 const ang = spec.kind === 'thread' ? Math.random() * Math.PI * 2 : -Math.PI * Math.random() * 1.2;
                                 const spd = 2 + Math.random() * (5 + tier);
                                 const col = i % 3 === 0 ? '#FFFBEB' : (Math.random() > 0.35 ? '#FFD700' : '#FF5E00');
-                                sparks.push(new Spark(jx, jy, Math.cos(ang) * spd, Math.sin(ang) * spd - 1, col, 1.8 + Math.random() * 1.2, 0.05 + Math.random() * 0.03, 0.22, 0.95));
+                                emitSpark(jx, jy, Math.cos(ang) * spd, Math.sin(ang) * spd - 1, col, 1.8 + Math.random() * 1.2, 0.05 + Math.random() * 0.03, 0.22, 0.95);
                             }
                             const papers = spec.kind === 'thread' ? 1 : 2;
                             for (let q = 0; q < papers; q++) {
                                 const ang = -Math.PI * (0.1 + Math.random() * 0.8);
                                 const spd = 2 + Math.random() * 5;
-                                sparks.push(new Spark(jx, jy, Math.cos(ang) * spd, Math.sin(ang) * spd, Math.random() > 0.25 ? '#DC2626' : '#FACC15', 2.2 + Math.random() * 1.2, 0.028, 0.24, 0.94, { isPaper: true }));
+                                emitSpark(jx, jy, Math.cos(ang) * spd, Math.sin(ang) * spd, Math.random() > 0.25 ? '#DC2626' : '#FACC15', 2.2 + Math.random() * 1.2, 0.028, 0.24, 0.94, { isPaper: true });
                             }
                             if (Math.random() < 0.1) {
                                 shockwaves.push(new Shockwave(jx, jy, 24 + tier * 10, Math.random() > 0.4 ? '#FFD700' : '#FF5E00'));
@@ -2496,7 +2523,7 @@
                             for (let i = 0; i < 40 + tier * 12; i++) {
                                 const ang = Math.random() * Math.PI * 2;
                                 const spd = 2 + Math.random() * (8 + tier * 2);
-                                sparks.push(new Spark(bx, by, Math.cos(ang) * spd, Math.sin(ang) * spd - 1.5, i % 3 ? '#FFD700' : '#FFFBEB', 2.2, 0.03, 0.2, 0.96, { crackle: i % 6 === 0 }));
+                                emitSpark(bx, by, Math.cos(ang) * spd, Math.sin(ang) * spd - 1.5, i % 3 ? '#FFD700' : '#FFFBEB', 2.2, 0.03, 0.2, 0.96, { crackle: i % 6 === 0 });
                             }
                             this.state = 'done';
                         }
@@ -3228,7 +3255,7 @@
             items.sort((a, b) => a.y - b.y);
             for (let i = 0; i < 8; i++) {
                 const ang = Math.random() * Math.PI * 2;
-                sparks.push(new Spark(x, y, Math.cos(ang) * 2, Math.sin(ang) * 1.5, '#FFD700', 1.6, 0.06));
+                emitSpark(x, y, Math.cos(ang) * 2, Math.sin(ang) * 1.5, '#FFD700', 1.6, 0.06);
             }
             return true;
         }
@@ -3270,7 +3297,7 @@
                     for (let i = 0; i < 28; i++) {
                         const ang = Math.random() * Math.PI * 2;
                         const spd = 1.5 + Math.random() * 5;
-                        sparks.push(new Spark(wickPos.x, wickPos.y, Math.cos(ang) * spd, Math.sin(ang) * spd - 1.5, '#FFD700', 2.4, 0.03, 0.04));
+                        emitSpark(wickPos.x, wickPos.y, Math.cos(ang) * spd, Math.sin(ang) * spd - 1.5, '#FFD700', 2.4, 0.03, 0.04);
                     }
                 } else if (poojaDiya.lit && distToWick < 130) {
                     // Gently fan the flame & chime sacred bell on touch
@@ -3308,7 +3335,7 @@
                     // dropped back onto the dock: remove it
                     for (let i = 0; i < 10; i++) {
                         const ang = Math.random() * Math.PI * 2;
-                        sparks.push(new Spark(cand.x, cand.y, Math.cos(ang) * 2.5, Math.sin(ang) * 2, '#FFD700', 1.6, 0.06));
+                        emitSpark(cand.x, cand.y, Math.cos(ang) * 2.5, Math.sin(ang) * 2, '#FFD700', 1.6, 0.06);
                     }
                     cand.state = 'done';
                 } else {
@@ -3345,7 +3372,7 @@
                     poojaDiya.windVelocity += Math.max(-0.08, Math.min(0.08, dx * 0.003));
                     // Devotional Aarti motion: emit golden prana sparkles following swirling touch
                     if (pressed && Math.random() < 0.28) {
-                        sparks.push(new Spark(x, y, (Math.random() - 0.5) * 1.5, (Math.random() - 0.5) * 1.5, '#FFD700', 1.8, 0.04, -0.02));
+                        emitSpark(x, y, (Math.random() - 0.5) * 1.5, (Math.random() - 0.5) * 1.5, '#FFD700', 1.8, 0.04, -0.02);
                     }
                 }
                 return;
@@ -4080,7 +4107,7 @@
 
                 // Occasional gentle sacred prana embers floating upward from the flame tip
                 if (Math.random() < 0.14) {
-                    sparks.push(new Spark(
+                    emitSpark(
                         wickX + tipSwayX * 0.8 + (Math.random() - 0.5) * 6,
                         wickY - fh * 0.85,
                         (Math.random() - 0.5) * 0.45 + poojaDiya.windAngle * 2,
@@ -4089,7 +4116,7 @@
                         1.8,
                         0.018,
                         -0.015
-                    ));
+                    );
                 }
 
                 ctx.restore();
@@ -4103,7 +4130,25 @@
          */
         // Real-Time Dynamic Point-Light Emissive Pass:
         // Illuminates courtyard ground tiles, horizon, and night sky realistically in dark rooms
+        // Soft lights tolerate a lower resolution than the skyline and spark trails.
+        const lightMap = document.createElement('canvas');
+        const lights = lightMap.getContext('2d');
         function drawDynamicSceneLighting() {
+            const w = Math.ceil(width / 5), h = Math.ceil(height / 5);
+            if (lightMap.width !== w || lightMap.height !== h) {
+                lightMap.width = w;
+                lightMap.height = h;
+            }
+            lights.setTransform(w / width, 0, 0, h / height, 0, 0);
+            lights.clearRect(0, 0, width, height);
+            paintLights(lights);
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            ctx.drawImage(lightMap, 0, 0, width, height);
+            ctx.restore();
+        }
+
+        function paintLights(ctx) {
             ctx.save();
             ctx.globalCompositeOperation = 'screen';
 
@@ -4247,7 +4292,7 @@
             for (let i = 0; i < baseCount; i++) {
                 const ang = Math.random() * Math.PI * 2;
                 const spd = 1.2 + Math.random() * 3.8;
-                sparks.push(new Spark(
+                emitSpark(
                     x,
                     y,
                     Math.cos(ang) * spd,
@@ -4256,7 +4301,7 @@
                     1.5,
                     0.075,
                     0.08
-                ));
+                );
             }
 
             // 2. Trailing inertia sparks left in the wake when moving (Phuljhari Trail Effect)
@@ -4267,7 +4312,7 @@
                     const tx = x - vx * frac + (Math.random() - 0.5) * 4;
                     const ty = y - vy * frac + (Math.random() - 0.5) * 4;
                     const spread = (Math.random() - 0.5) * 1.8;
-                    sparks.push(new Spark(
+                    emitSpark(
                         tx,
                         ty,
                         -vx * 0.15 + spread,
@@ -4276,7 +4321,7 @@
                         1.2 + Math.random() * 0.8,
                         0.085 + Math.random() * 0.04,
                         0.06
-                    ));
+                    );
                 }
             }
 
@@ -4312,14 +4357,57 @@
          * 8. MAIN ANIMATION LOOP
          * ============================================================================
          */
-        // Keep the frame-based simulation from speeding up on high refresh panels.
-        let nextFrame = 0;
-        function animate(now = performance.now()) {
-            if (now < nextFrame - 1) {
-                requestAnimationFrame(animate);
-                return;
+        const stepMs = 1000 / 60;
+        let lastFrame = 0, accumulated = 0, frameCost = stepMs;
+
+        function advanceSimulation() {
+            if (appMode === 'courtyard') {
+                for (const item of items) {
+                    if (item.state !== 'done') item.update();
+                }
             }
-            nextFrame = Math.max(now - 4, nextFrame) + 1000 / 60;
+            for (let i = aerialShells.length - 1; i >= 0; i--) {
+                aerialShells[i].update();
+                if (aerialShells[i].done) aerialShells.splice(i, 1);
+            }
+            for (let i = shockwaves.length - 1; i >= 0; i--) {
+                shockwaves[i].update();
+                if (shockwaves[i].alpha <= 0) shockwaves.splice(i, 1);
+            }
+            // Keep fresh effects when several batteries fire together.
+            const excess = sparks.length - sparkBudget;
+            if (excess > 0) {
+                for (let i = 0; i < excess && recycledSparks.length < 2400; i++) {
+                    recycledSparks.push(sparks[i]);
+                }
+                sparks.splice(0, excess);
+            }
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                const spark = sparks[i];
+                spark.update();
+                if (spark.alpha <= 0) {
+                    sparks[i] = sparks[sparks.length - 1];
+                    sparks.pop();
+                    if (recycledSparks.length < 2400) recycledSparks.push(spark);
+                }
+            }
+        }
+
+        function animate(now = performance.now()) {
+            requestAnimationFrame(animate);
+            const elapsed = lastFrame ? now - lastFrame : stepMs;
+            lastFrame = now;
+            // Run fixed physics ticks, with at most one catch-up tick after a slow frame.
+            accumulated = Math.min(2 * stepMs, accumulated + Math.max(0, elapsed));
+            if (accumulated < stepMs - .5) return;
+            const maxBudget = width < 640 ? 1500 : 2400;
+            sparkBudget = Math.min(maxBudget, Math.max(750, Math.round(maxBudget * stepMs / frameCost)));
+            const start = performance.now();
+            do {
+                advanceSimulation();
+                accumulated -= stepMs;
+            } while (accumulated >= stepMs - .5);
+
             if (appMode === 'pooja') {
                 drawPoojaDiyaScene();
             } else {
@@ -4335,7 +4423,6 @@
 
                 // Update & Render Items (Diyas & Crackers)
                 for (const item of items) {
-                    item.update();
                     if (item.dragging) {
                         ctx.save();
                         ctx.globalAlpha = 0.8;
@@ -4363,34 +4450,10 @@
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
 
-            for (let i = aerialShells.length - 1; i >= 0; i--) {
-                aerialShells[i].update();
-                aerialShells[i].draw(ctx);
-                if (aerialShells[i].done) aerialShells.splice(i, 1);
-            }
-
-            for (let i = shockwaves.length - 1; i >= 0; i--) {
-                shockwaves[i].update();
-                shockwaves[i].draw(ctx);
-                if (shockwaves[i].alpha <= 0) shockwaves.splice(i, 1);
-            }
-
-            // Swap expired particles with the tail instead of shifting the entire array.
-            // Reverse traversal leaves newly emitted particles for the next frame.
+            for (const shell of aerialShells) shell.draw(ctx);
+            for (const wave of shockwaves) wave.draw(ctx);
             ctx.save();
-            const limit = width < 640 ? 1900 : 3200;
-            if (sparks.length > limit) sparks.splice(0, sparks.length - limit);
-            for (let i = sparks.length - 1; i >= 0; i--) {
-                const spark = sparks[i];
-                spark.update();
-                if (spark.alpha <= 0) {
-                    sparks[i] = sparks[sparks.length - 1];
-                    sparks.pop();
-                } else {
-                    spark.draw(ctx);
-                }
-            }
-
+            for (const spark of sparks) spark.draw(ctx);
             ctx.restore();
             // Show live Phuljhari in Courtyard mode, or in Pooja mode when the big Diya is unlit
             if (appMode === 'courtyard' || !poojaDiya.lit) {
@@ -4398,7 +4461,8 @@
             }
             ctx.restore();
 
-            requestAnimationFrame(animate);
+            const cost = Math.max(stepMs, performance.now() - start, elapsed < 100 ? elapsed : 0);
+            frameCost += (cost - frameCost) * .1;
         }
 
         window.addEventListener('DOMContentLoaded', () => {

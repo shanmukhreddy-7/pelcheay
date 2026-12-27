@@ -256,8 +256,8 @@ function helixTrail(shell) {
     for(const sign of [-1,1]){
         const x=shell.x+sign*Math.sin(6*Math.PI*u)*radius;
         const color=sign>0?'#62f6ff':'#ff77ed';
-        sparks.push(new Spark(x,shell.y,0,.4,color,4,.033,.018,.96));
-        sparks.push(new Spark(x,shell.y,Math.random()-.5,1.6,'#ffffcf',1.6,.055,.04));
+        emitSpark(x,shell.y,0,.4,color,4,.033,.018,.96);
+        emitSpark(x,shell.y,Math.random()-.5,1.6,'#ffffcf',1.6,.055,.04);
     }
 }
 
@@ -268,9 +268,9 @@ function burstDisplay(shell) {
         // Prograde streaks with staggered glitter and fragmenting tips.
         for(let i=0;i<16;i++){
             const v=(3+Math.random()*4)*size;
-            sparks.push(new Spark(x,y,(-.63+Math.random()*.52)*v,(Math.random()-.5)*6*size,
+            emitSpark(x,y,(-.63+Math.random()*.52)*v,(Math.random()-.5)*6*size,
                 ['#ffbe51','#ff8358','#fffab8'][i%3],3,.009+Math.random()*.005,.115,.993,
-                {tail:true,crackle:i%3===0}));
+                {tail:true,crackle:i%3===0});
         }
         return;
     }
@@ -285,9 +285,9 @@ function burstDisplay(shell) {
             const vy=Math.sin(angle)*r*(lotus?1:.38);
             const tilt=lotus?0:(layer-1)*1.05;
             const color=(lotus?['#ff558c','#ffb2d7','#ffdc51']:['#4befff','#b396ff','#ff7cee'])[layer];
-            sparks.push(new Spark(x,y,vx*Math.cos(tilt)-vy*Math.sin(tilt),
+            emitSpark(x,y,vx*Math.cos(tilt)-vy*Math.sin(tilt),
                 vx*Math.sin(tilt)+vy*Math.cos(tilt)-.7,color,2.5,.011,.039,.967,
-                {tail:i%9===0,strobe:layer===2 && i%3===0}));
+                {tail:i%9===0,strobe:layer===2 && i%3===0});
         }
     }
 }
@@ -305,8 +305,8 @@ function fireLauncher(item) {
             for(let k=0;k<3;k++){
                 const speed = (3+Math.random()*5)*power;
                 const angle = a-Math.PI/2+(Math.random()-.5)*.4;
-                sparks.push(new Spark(x,y,Math.cos(angle)*speed,Math.sin(angle)*speed,
-                    i ? '#ffe59a' : spec.color,2,.028,.13,.967));
+                emitSpark(x,y,Math.cos(angle)*speed,Math.sin(angle)*speed,
+                    i ? '#ffe59a' : spec.color,2,.028,.13,.967);
             }
         }
         if(item.activeTimer>=spec.duration) item.state='done';
@@ -333,8 +333,8 @@ function fireLauncher(item) {
         // Comets slow under gravity and split into four stars near their apex.
         const speed=Math.sqrt(2*.19*Math.max(55,y-height*(.2+Math.random()*.22)));
         const vx=(width/2-item.x)*.003+(n%2?1:-1)*1.2;
-        sparks.push(new Spark(item.x,y,vx,-speed,DIWALI_COLORS[n%DIWALI_COLORS.length],
-            4,.5*.19/speed,.19,.998,{tail:true,cross:.55}));
+        emitSpark(item.x,y,vx,-speed,DIWALI_COLORS[n%DIWALI_COLORS.length],
+            4,.5*.19/speed,.19,.998,{tail:true,cross:.55});
     }
     if(n+1===spec.count) item.state='done';
 }
