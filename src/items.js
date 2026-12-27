@@ -100,9 +100,10 @@ class DiwaliItem {
             case 'lotus':
             case 'helix':
             case 'meteor':
-            case 'wheel':
             case 'fan':
             case 'candle':
+                return displayFuse(this);
+            case 'wheel':
                 return {x:this.x + 10*(1-p), y:this.y - 32 - 13*(1-p)};
             case 'sky_mine':
                 return {

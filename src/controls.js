@@ -193,7 +193,8 @@ function handlePointerMove(x, y, pressed = true) {
         return;
     }
 
-    checkFuseProximity(x, y, pressed);
+    // Hover moves the sparkler. Only a deliberate sweep should light fuses.
+    if (pressed && activeTool === 'sparkler' && !dockDragState) checkFuseProximity(x, y);
 }
 
 canvas.addEventListener('mousedown', (e) => handlePointerDown(e.clientX, e.clientY));

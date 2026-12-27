@@ -315,18 +315,25 @@ function fireLauncher(item) {
     }
     if(t%spec.interval) return;
     const n=t/spec.interval;
-    const y=item.y-32;
+    const angle=(n-3)*.22;
+    const y=item.y-(item.type==='fan'?5+37*Math.cos(angle):44);
     audio.playTubeThump();
     if(spec.display) {
-        launchDisplay(item,n);
+        const x=item.x+(item.type==='meteor'?(n-2)*9:0);
+        const y=item.y-(item.type==='meteor'?38-Math.abs(n-2)*4:item.type==='helix'?52:37);
+        launchDisplay({type:item.type,x,y:y+32},n);
+        for(let k=0;k<12;k++){
+            emitSpark(x,y,Math.random()*4-2,-Math.random()*4,spec.color,2.3,.052,.1);
+        }
     } else if(item.type==='fan') {
         // Solve the discrete ballistic arc to reach each point along a fan.
         const spread=n/3-1;
         const frames=49;
         const target=height*(.19+.14*spread*spread);
-        const dx=Math.max(28-item.x,Math.min(width-28-item.x,spread*Math.min(width*.39,310)));
+        const x=item.x+37*Math.sin(angle);
+        const dx=Math.max(28-x,Math.min(width-28-x,spread*Math.min(width*.39,310)));
         const vy=(target-y)/frames-.08*(frames-1)/2;
-        const shell=new AerialShell(item.x,y,dx/frames,vy,target,.65,
+        const shell=new AerialShell(x,y,dx/frames,vy,target,.65,
             ['crossette','saturn_ring','silver_glitter','golden_willow'][Math.abs(n-3)]);
         shell.wobbleAmp=0;
         aerialShells.push(shell);
@@ -343,6 +350,7 @@ function fireLauncher(item) {
 function drawLauncher(c,item) {
     const spec=launchers[item.type];
     c.translate(item.x,item.y);
+    if (item.type !== 'wheel') return drawDisplay(c,item);
     c.strokeStyle='#ffdc8e';
     c.lineWidth=1.6;
     if(item.state!=='active'){
@@ -356,46 +364,169 @@ function drawLauncher(c,item) {
     c.fillRect(-15,-5,30,6);
     c.strokeRect(-15,-5,30,6);
     c.fillStyle=spec.color;
-    if(spec.display) {
-        c.save();
-        c.translate(0,-23);
-        c.fillStyle='#211731';
-        c.strokeStyle=spec.color;
-        c.lineWidth=2;
-        c.beginPath();
-        c.roundRect(-18,-14,36,32,5);
-        c.fill();
-        c.stroke();
-        c.scale(.72,.72);
-        c.translate(-24,-24);
-        if (!spec.icon) {
-            const path=document.querySelector(`[data-tool="${item.type}"] path`);
-            spec.icon=new Path2D(path.getAttribute('d'));
-        }
-        c.stroke(spec.icon);
-        c.restore();
+    c.translate(0,-21);
+    c.rotate(item.spinAngle);
+    c.beginPath();
+    c.arc(0,0,18,0,2*Math.PI);
+    c.stroke();
+    for(let i=0;i<6;i++){
+        c.rotate(Math.PI/3);
+        c.fillRect(-2,-18,4,17);
+    }
+}
+// Shared artwork for the terrace, tray and drag preview. Origin is the base centre.
+function displayFuse(item) {
+    const t = 1 - Math.min(1, item.fuseProgress);
+    const [x, y] = {helix:[9,-19], lotus:[0,-39], meteor:[-18,-23], fan:[0,-42], candle:[0,-44]}[item.type];
+    const side = item.type === 'meteor' ? -1 : 1;
+    return {x:item.x + x + side * 12*t, y:item.y + y - 15*t - 4*Math.sin(Math.PI*t)};
+}
+
+function drawDisplay(c, item) {
+    const sprite = launchers[item.type].sprite;
+    if (sprite && item.state === 'unlit') {
+        c.drawImage(sprite, -35, -62, 70, 70);
         return;
     }
-    if(item.type==='wheel'){
-        c.translate(0,-21);
-        c.rotate(item.spinAngle);
+    const burning = item.state === 'fuse';
+    const progress = burning ? item.fuseProgress : 0;
+    const gold = '#ffcf69';
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    function shape(path, fill, stroke=gold, weight=1.2) {
+        const p = new Path2D(path);
+        if (fill) { c.fillStyle=fill; c.fill(p); }
+        c.lineWidth=weight;
+        c.strokeStyle=stroke;
+        c.stroke(p);
+    }
+    function ellipse(x,y,rx,ry,fill,stroke=gold) {
         c.beginPath();
-        c.arc(0,0,18,0,2*Math.PI);
+        c.ellipse(x,y,rx,ry,0,0,2*Math.PI);
+        c.fillStyle=fill;
+        c.fill();
+        c.lineWidth=1;
+        c.strokeStyle=stroke;
         c.stroke();
-        for(let i=0;i<6;i++){
-            c.rotate(Math.PI/3);
-            c.fillRect(-2,-18,4,17);
-        }
-    } else {
-        for(let k=0;k<spec.tubes;k++){
+    }
+    function foil(radius, dark, light) {
+        const gradient = c.createLinearGradient(-radius,0,radius,0);
+        gradient.addColorStop(0,dark);
+        gradient.addColorStop(.35,light);
+        gradient.addColorStop(1,dark);
+        return gradient;
+    }
+    ellipse(0,2,24,4,'#160c23aa','#ffb46544');
+    if (item.type === 'helix') {
+        // Paired spiral-wrapped rockets on a common launch stand.
+        shape('M-18 1 L-13 -5 H13 L18 1 Z','#21506c');
+        for (const side of [-1,1]) {
             c.save();
-            c.rotate((k-(spec.tubes-1)/2)*.29);
-            const r=spec.tubes===1?7:4;
-            c.fillRect(-r,-33,2*r,28);
-            c.strokeRect(-r,-33,2*r,28);
-            c.fillStyle='#4e1846';
-            for(let j=0;j<3;j++) c.fillRect(-r,-27+j*8,2*r,3);
+            c.translate(side*7,-3);
+            c.rotate(side*(.10 + progress*.09));
+            shape('M0 0 V-23',null,'#f9c573',2);
+            const trim=side<0?'#65fff9':'#f897ff';
+            shape('M-5 -19 L-9 -7 L0 -11 L9 -7 L5 -19Z','#413496',trim);
+            shape('M-5 -37 H5 V-12 H-5Z',foil(5,'#2f196d',trim),trim);
+            for (let j=0;j<3;j++) shape('M-5 '+(-30+j*7)+' l10 -5',null,'#fff1a0',2);
+            shape('M-8 -36 L0 -51 L8 -36Z',side<0?'#008bae':'#b23583',trim);
+            shape('M-3 -39 L0 -46',null,'#fffae6');
             c.restore();
         }
+    } else if (item.type === 'lotus') {
+        // Hinged pink petals unfold around the glowing shell as the wick burns.
+        shape('M-18 0 Q-14 -13 0 -10 Q14 -13 18 0Z',foil(18,'#115857','#66efb6'));
+        ellipse(0,-6,15,3,'#a35433');
+        ellipse(0,-32,7,8,progress>.6?'#fff5b2':'#ff9b31');
+        for (const side of [-1,1]) {
+            for (let j=0;j<2;j++) {
+                c.save();
+                c.translate(0,-6);
+                c.scale(side,1);
+                c.rotate(.23+j*.48+progress*.38);
+                shape('M0 0 Q-9 -14 4 -30 Q15 -10 0 0Z',j?'#ec3569':'#a51e66','#ffb596');
+                shape('M1 -3 Q6 -13 4 -23',null,'#ff90a1');
+                c.restore();
+            }
+        }
+        shape('M0 -5 Q-16 -14 0 -33 Q16 -14 0 -5Z',foil(9,'#ae195c','#ff7fa9'),'#ffe19a');
+        shape('M0 -10 L-3 -17 L0 -23 L3 -17Z','#ffe28c');
+    } else if (item.type === 'fan') {
+        // Seven brass-rimmed barrels share a pivot on the decorated foot.
+        const fired=item.state==='active' ? Math.ceil(item.activeTimer/8) : 0;
+        for (let i=0;i<7;i++) {
+            c.save();
+            c.translate(0,-5);
+            c.rotate((i-3)*(.22+.04*progress));
+            c.fillStyle=foil(4,'#004b5d',i%2?'#58ffee':'#00bfa8');
+            c.fillRect(-3.8,-37,7.6,32);
+            ellipse(0,-37,4.1,1.8,i<fired?'#282040':'#ffbf4c');
+            shape('M-3 -33 H3 M-3 -26 H3',null,gold,1.7);
+            if (i===fired-1 && item.activeTimer%8<5) {
+                c.shadowBlur=9;
+                c.shadowColor='#fff073';
+                shape('M-3 -37 L0 -49 L3 -37Z','#fffdaf');
+            }
+            c.restore();
+        }
+        shape('M-19 -19 Q0 -7 19 -19 L10 -2 H-10Z',foil(18,'#0c4053','#56ffe7'));
+        shape('M-18 0 H18 L13 -5 H-13Z','#236777');
+        ellipse(0,-10,6,6,'#cf5c23');
+        shape('M0 -15 L3 -10 L0 -5 L-3 -10Z','#ffe798');
+    } else if (item.type === 'candle') {
+        // A foil-wrapped Roman candle in a flared ceramic holder.
+        const flash=item.state==='active' && (item.activeTimer-1)%21<5;
+        c.fillStyle=foil(8,'#8c173d','#ff4982');
+        c.fillRect(-8,-44,16,37);
+        for (let i=0;i<4;i++) shape('M-8 '+(-34+i*7)+' l16 -7',null,'#ffe38d',3);
+        shape('M-9 -41 H9 M-9 -12 H9',null,gold,2.4);
+        ellipse(0,-44,8.5,3,flash?'#fffadb':'#491738');
+        shape('M-15 0 L-11 -8 H11 L15 0Z',foil(14,'#47318e','#bd92ff'));
+        ellipse(0,-7,11,2,'#ac2a4b');
+        if (flash) {
+            c.shadowColor='#ffbb47';
+            c.shadowBlur=12;
+            shape('M-5 -43 Q-6 -54 0 -61 Q8 -48 5 -43Z','#fff99d');
+        }
+    } else {
+        // Each mortar empties in sequence as the five-shot rack fires.
+        const fired=item.state==='active'?Math.ceil(item.activeTimer/launchers.meteor.interval):0;
+        for(let i=0;i<5;i++){
+            c.save();
+            c.translate((i-2)*9,0);
+            const top=-38+Math.abs(i-2)*4;
+            c.fillStyle=foil(5,'#923025','#ff973b');
+            c.fillRect(-4.5,top,9,-top);
+            ellipse(0,top,4.5,2,i<fired?'#231326':'#ffdc73');
+            shape('M-4 '+(top+5)+' h8',null,'#ffdd8e',2);
+            c.restore();
+        }
+        shape('M-24 -19 H24 L22 0 H-22Z',foil(24,'#59182c','#cf4029'));
+        shape('M-20 -5 L-9 -14 M-14 -5 L-5 -12 M9 -5 L19 -14',null,'#ff944f',2);
+        shape('M0 -19 L3 -13 L10 -12 L5 -7 L6 -1 L0 -5 L-6 -1 L-5 -7 L-10 -12 L-3 -13Z','#ffe575');
+        shape('M-24 0 H24',null,gold,3);
     }
+    if (item.state === 'active') return;
+    const tip=displayFuse(item);
+    const x=tip.x-item.x, y=tip.y-item.y;
+    const base=displayFuse({...item,fuseProgress:1});
+    c.beginPath();
+    c.moveTo(base.x-item.x,base.y-item.y);
+    c.quadraticCurveTo(x,y+9*(1-progress),x,y);
+    c.strokeStyle='#ffda80';
+    c.lineWidth=1.8;
+    c.stroke();
+    ellipse(x,y,burning?3:1.7,burning?3:1.7,burning?'#fff8ac':'#ff724a');
+}
+
+// Reuse the exact same art at tray size, including when the button is cloned.
+for (const icon of document.querySelectorAll('img[data-display]')) {
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 140;
+    const pen = sprite.getContext('2d');
+    pen.scale(2,2);
+    pen.translate(35,62);
+    drawDisplay(pen,{type:icon.dataset.display,x:0,y:0,state:'unlit',fuseProgress:0});
+    launchers[icon.dataset.display].sprite = sprite;
+    icon.src = sprite.toDataURL();
 }

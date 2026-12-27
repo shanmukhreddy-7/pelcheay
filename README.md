@@ -35,6 +35,10 @@ The courtyard brings together two parts of Diwali I wanted players to experience
 
 ## 🧨 Free play
 
+[![Twin Helix rockets, Lotus flower and Meteors rack on the terrace](docs/launchers.jpg)](https://pelchey.vercel.app/)
+
+Watch the two Helix rockets tilt apart, the Lotus petals open and the five Meteors tubes fire in sequence. Watch seven tubes fire across the Sky Fan, or try the striped Roman Candle. The objects in the tray match the ones on the terrace.
+
 | Action | Mouse or touch |
 | --- | --- |
 | Light a fuse | Click or tap an unlit item, or sweep the sparkler across a row. |
@@ -96,6 +100,7 @@ With the local server running, use a second terminal in the repository. Node.js 
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node tests/game.cjs http://127.0.0.1:8080/
+node tests/fireworks.cjs http://127.0.0.1:8080/
 ```
 
 The suite checks desktop, portrait and landscape layouts, tool order, default sound, all 24 finale orders, mute, reset and offline reload. To test a deployment, replace the local URL with its HTTPS address.
@@ -106,5 +111,7 @@ The suite checks desktop, portrait and landscape layouts, tool order, default so
 - **Starting project** — [Jwala](https://github.com/razeltech/diwali) supplied the original courtyard, base fireworks and audio engine. PELCHEY adds the SRM AP skyline, four-lamp choreography, six launchers, revised controls and rendering optimizations. See [third-party notices](THIRD_PARTY_NOTICES.md).
 - **Campus references** — [SRM AP campus brochure, page 29](https://www.srmap.edu.in/wp-content/uploads/2026/02/Docket-Srmap.pdf#page=29) and [entrance photo from The Hans India](https://assets.thehansindia.com/h-upload/2026/01/21/1619174-srm.webp). The skyline is a stylized canvas drawing.
 - **Tools and assets** — [Tailwind CSS](https://tailwindcss.com/), [html2canvas](https://html2canvas.hertzen.com/), [Google Fonts](https://fonts.google.com/) for Plus Jakarta Sans, Cinzel and Noto Sans Devanagari, and [Noto Sans Telugu](vendor/NotoSansTelugu-OFL.txt). Tested with [Playwright](https://playwright.dev/) and hosted on [Vercel](https://vercel.com/).
+
+[Release and package plan](docs/RELEASES.md)
 
 [MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

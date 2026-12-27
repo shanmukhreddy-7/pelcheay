@@ -25,7 +25,7 @@ const DIWALI_COLORS = [
 ];
 
 let activeTool = 'sparkler';
-let pointer = { x: width * 0.12, y: height * 0.64, vx: 0, vy: 0, active: true };
+let pointer = { x: width * 0.06, y: height * 0.59, vx: 0, vy: 0, active: true };
 let screenFlash = 0;
 let screenFlashColor = '255, 195, 70';
 

@@ -15,6 +15,13 @@ async function testGame(browser, width, height) {
         const tray = await page.locator('[data-tool]').evaluateAll(nodes => nodes.map(n => n.dataset.tool));
         assert.equal(new Set(tray).size, 23);
         assert.deepEqual(tray.slice(-6), ['lotus','helix','meteor','fan','candle','wheel']);
+        const icons = await page.locator('img[data-display]').evaluateAll(images =>
+            images.filter(image => image.complete && image.naturalWidth > 0).map(image => image.dataset.display));
+        assert.deepEqual(icons, ['lotus', 'helix', 'meteor', 'fan', 'candle']);
+        if (process.env.CAPTURE && width === 1280) {
+            await page.evaluate(() => { dockScroll.scrollLeft = dockScroll.scrollWidth; });
+            await page.screenshot({path: process.env.CAPTURE + '/launchers.jpg', quality: 93});
+        }
         const order = [2, 0, 3, 1];
         for (const id of order) {
             const [x,y] = await page.evaluate(id => {

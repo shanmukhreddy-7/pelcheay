@@ -41,3 +41,5 @@
 @media(max-height:530px) and (min-width:560px){
     #campusStatus {top:15px}
 }
+.item-slot img {pointer-events:none;filter:drop-shadow(0 0 4px #ffa34542)}
+@media(max-height:530px){.item-slot img {width:24px;height:24px}}
