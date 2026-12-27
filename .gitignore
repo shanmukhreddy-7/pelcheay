@@ -2,3 +2,4 @@
 *.webm
 .vercel
 .env*
+node_modules/

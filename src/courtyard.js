@@ -68,6 +68,7 @@ function paintNight(w, h, horizon) {
         c.translate(center-bw/2,blockBase-bh);
         const edge=bw*.14;
         const face=bw-edge;
+        campus.blocks.set(name,{x:center-edge/2,y:blockBase-bh,width:face});
         const band=Math.max(13,Math.min(21,bh*.16));
         const rows=hostel?9:5;
         const cols=hostel?6:4;
@@ -234,11 +235,11 @@ const launchers = {
 };
 
 // Each special launcher aims inward so even edge placements have room to bloom.
-function launchDisplay(item,n) {
+function launchDisplay(item,n,targetY) {
     const spec=launchers[item.type];
     const y=item.y-32;
     const x=item.x*.46+width*.27+(n-(spec.count-1)/2)*Math.min(78,width*.105);
-    const target=height*(item.type==='meteor' ? .18+.04*(n%2) : .27);
+    const target=targetY ?? height*(item.type==='meteor' ? .18+.04*(n%2) : .27);
     const frames=Math.min(62,Math.floor(Math.sqrt(Math.max(1,y-target)/.08)));
     const vy=(target-y)/frames-.04*(frames-1);
     const shell=new AerialShell(item.x,y,(x-item.x)/frames,vy,target,.65,item.type);
