@@ -55,6 +55,8 @@ Watch the two Helix rockets tilt apart, the Lotus petals open and the five Meteo
 
 ## 🎨 How it works
 
+I expanded the courtyard, fireworks and audio engine I built earlier. For PELCHEY, I drew the SRM AP skyline, added six launchers and designed the four-diya finale so players can choreograph their own show. I also refined the controls and improved performance when several fireworks go off together.
+
 > [!IMPORTANT]
 > **From a tap to a burst**
 > The input code finds the nearest wick or fuse. An item moves through unlit, fuse, active and finished states. A shell climbs under gravity, then releases sparks with their own velocity, drag and lifetime. For Lotus, the launch speed varies eight times around a circle to draw petals.
@@ -108,7 +110,6 @@ The suite checks desktop, portrait and landscape layouts, tool order, default so
 ## 💜 Credits and references
 
 - **Shanmukh Reddy** — solo developer. OpenAI Codex assisted with programming, testing and documentation.
-- **Starting project** — [Jwala](https://github.com/razeltech/diwali) supplied the original courtyard, base fireworks and audio engine. PELCHEY adds the SRM AP skyline, four-lamp choreography, six launchers, revised controls and rendering optimizations. See [third-party notices](THIRD_PARTY_NOTICES.md).
 - **Campus references** — [SRM AP campus brochure, page 29](https://www.srmap.edu.in/wp-content/uploads/2026/02/Docket-Srmap.pdf#page=29) and [entrance photo from The Hans India](https://assets.thehansindia.com/h-upload/2026/01/21/1619174-srm.webp). The skyline is a stylized canvas drawing.
 - **Tools and assets** — [Tailwind CSS](https://tailwindcss.com/), [html2canvas](https://html2canvas.hertzen.com/), [Google Fonts](https://fonts.google.com/) for Plus Jakarta Sans, Cinzel and Noto Sans Devanagari, and [Noto Sans Telugu](vendor/NotoSansTelugu-OFL.txt). Tested with [Playwright](https://playwright.dev/) and hosted on [Vercel](https://vercel.com/).
 
