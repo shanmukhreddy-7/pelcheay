@@ -11,7 +11,6 @@
     text-shadow:0 2px #cc471d,0 0 16px #ff80416b;
 }
 .extras a:first-of-type {color:#fff3d8;border-left:1px solid #ffffff38;padding:4px 0 4px 12px}
-.mode-btn.active {background:linear-gradient(120deg,#ffbc52,#ff7547);color:#39142b;box-shadow:0 0 16px #fd6e344d}
 .item-slot {background:linear-gradient(#32275288,#1f183c88);border-color:#b18dfe30}
 .item-slot.active {background:linear-gradient(#7c3846,#341d34);border-color:#ffbd6c;box-shadow:0 0 14px #fa75384d}
 .item-slot svg {filter:drop-shadow(0 0 5px #ffbb563d)}
@@ -20,7 +19,6 @@
 #tutorialPill {width:max-content;max-width:92vw;top:82px;bottom:auto}
 #tutorialPill>div {color:#ffefc8}
 @media(max-width:760px){
-    #tutorialPill {top:114px}
     .extras a:first-of-type {padding-left:7px}
 }
 @media(max-width:365px){.extras svg{display:none}}
@@ -30,7 +28,4 @@
     .item-slot {width:64px;padding:4px}
     .item-slot svg {width:24px;height:24px}
     #crackerDock {bottom:4px}
-}
-@media(min-width:600px) and (max-width:760px) and (max-height:530px){
-    header > div:nth-child(2) {position:static;transform:none}
 }

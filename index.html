@@ -9,7 +9,7 @@
     <!-- Primary Meta Tags & SEO -->
     <meta name="title" content="PELCHEY · Virtual Fireworks Playground">
     <meta name="description" content="Take a quick break with PELCHEY. Light virtual firecrackers, launch rockets and paint the night sky on your phone or laptop. No timers, scores or cleanup.">
-    <meta name="keywords" content="diwali, deepavali, e-diwali, virtual diwali, diwali celebration, online diya, pooja diya, eco friendly diwali, green crackers, digital fireworks, phuljhari, anaar, chakri, canvas fireworks, web audio synthesizer, festival of lights">
+    <meta name="keywords" content="diwali, deepavali, e-diwali, virtual diwali, diwali celebration, online diya, eco friendly diwali, green crackers, digital fireworks, phuljhari, anaar, chakri, canvas fireworks, web audio synthesizer, festival of lights">
     <meta name="author" content="Shanmukh Reddy">
     <meta name="robots" content="index, follow, max-image-preview:large">
         <!-- Favicon & PWA -->
@@ -84,14 +84,13 @@
             "Sutli Bomb with physical screen-shake and acoustic echo",
             "Multi-tube sky shot batteries (12, 30, and 60 shots)",
             "Consecutive cracker ladi chains (100, 1000, 5000, and 10000 wala)",
-            "Meditative Pooja Diya ambient mode",
             "100% procedural Web Audio API synthesis without external media files"
           ]
         }
       ]
     }
     </script>
-    <link rel="stylesheet" href="utilities.css?v=3.4">
+    <link rel="stylesheet" href="utilities.css?v=3.5">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Noto+Sans+Devanagari:wght@700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
     <style>
         * {
@@ -135,12 +134,6 @@
             box-shadow: 0 0 18px rgba(255, 180, 0, 0.45);
             transform: translateY(-3px) scale(1.03);
         }
-        .mode-btn.active {
-            background: linear-gradient(135deg, #F59E0B, #B45309);
-            color: #FFFBEB;
-            border-color: #FEF08A;
-            box-shadow: 0 0 20px rgba(245, 158, 11, 0.55);
-        }
         /* Screen Shake Effect for Sutli Bomb & Garland Lads */
         .shake {
             animation: screenShake 0.35s cubic-bezier(.36,.07,.19,.97) both;
@@ -177,8 +170,6 @@
             pointer-events: none;
             transition: opacity 0.3s;
         }
-        #crackerDock.dock-hidden { opacity: 0; }
-        #crackerDock.dock-hidden #dockScroll { pointer-events: none; }
         #dockScroll {
             position: relative;
             pointer-events: auto;
@@ -211,9 +202,6 @@
         .extras a:first-of-type {color:#ffc349}
         .extras a:hover {text-decoration:underline}
         @media(max-width:760px){
-            header > div:nth-child(2) {position:absolute;top:50px;left:50%;transform:translateX(-50%);white-space:nowrap}
-            #poojaMeaningContainer {top:112px}
-            #tutorialPill {width:max-content;max-width:90vw;top:120px;bottom:auto}
             .extras {gap:7px;font-size:12px;padding:6px}
             .extras h1 {display:none}
             header > div:last-child {gap:4px}
@@ -221,15 +209,15 @@
         }
     </style>
     <script src="./html2canvas.min.js"></script>
-    <link rel="stylesheet" href="pelchey.css?v=3.4">
-    <script src="courtyard.js?v=3.4"></script>
+    <link rel="stylesheet" href="pelchey.css?v=3.5">
+    <script src="courtyard.js?v=3.5"></script>
 </head>
 <body class="relative w-full h-full select-none">
 
     <!-- Main Interactive Canvas -->
     <canvas id="diwaliCanvas" class="block w-full h-full cursor-none"></canvas>
 
-    <!-- Ultra-Minimal Top Bar: Brand Logo, Pooja Diya Mode Switch & Sound/Reset Controls -->
+    <!-- Ultra-Minimal Top Bar: Brand Logo, Sound/Reset Controls -->
     <header class="fixed top-3 left-3 right-3 md:top-5 md:left-6 md:right-6 flex items-center justify-between pointer-events-none z-20">
         <!-- Brand Emblem -->
         <div class="extras brass-panel px-3 py-2 rounded-2xl pointer-events-auto">
@@ -246,20 +234,6 @@
             </svg>
             <h1 class="font-traditional text-amber-400 text-xs md:text-base tracking-widest font-extrabold glow-text leading-none hidden sm:block">PELCHEY</h1>
             <a href="about.html">About</a>
-        </div>
-
-        <!-- Center Mode Switch: Courtyard Crackers vs Big Pooja Diya Only -->
-        <div class="brass-panel p-1 rounded-2xl flex items-center gap-1 pointer-events-auto">
-            <button id="courtyardModeBtn" class="mode-btn active px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold text-amber-200 transition flex items-center gap-1.5">
-                <span>Courtyard</span>
-            </button>
-            <button id="poojaModeBtn" class="mode-btn px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold text-amber-200 transition flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C12 2 17 7.5 17 12C17 14.7614 14.7614 17 12 17C9.23858 17 7 14.7614 7 12C7 7.5 12 2 12 2Z"/>
-                    <path d="M4 18C4 21.3137 7.58172 23 12 23C16.4183 23 20 21.3137 20 18H4Z"/>
-                </svg>
-                <span>Pooja Diya</span>
-            </button>
         </div>
 
         <!-- Sound, Screenshot & Reset Controls -->
@@ -297,54 +271,6 @@
         </div>
     </div>
 
-    <!-- Pooja Diya: Heritage & Environmental Meaning Card (Collapsed by default, shown in Pooja mode) -->
-    <div id="poojaMeaningContainer" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center pointer-events-auto">
-        <button id="poojaMeaningBtn" class="brass-panel px-4 py-2 rounded-2xl border border-amber-500/40 shadow-xl text-xs font-semibold text-amber-200 hover:text-amber-100 flex items-center gap-2 active:scale-95 transition">
-            <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 3C7.03 3 3 7.03 3 12C3 16.97 7.03 21 12 21C16.97 21 21 16.97 21 12C21 7.03 16.97 3 12 3ZM12 19C8.13 19 5 15.87 5 12C5 8.13 8.13 5 12 5C15.87 5 19 8.13 19 12C19 15.87 15.87 19 12 19ZM11 7H13V9H11V7ZM11 11H13V17H11V11Z"/>
-            </svg>
-            <span>The Sacred Purpose of Deepavali</span>
-            <svg id="meaningChevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
-            </svg>
-        </button>
-
-        <div id="poojaMeaningCard" class="hidden mt-3 w-[92vw] max-w-lg brass-panel rounded-3xl p-5 border border-amber-500/50 shadow-2xl backdrop-blur-xl text-amber-100 text-xs sm:text-sm leading-relaxed max-h-[70vh] overflow-y-auto no-scrollbar">
-            <div class="flex items-center justify-between pb-3 border-b border-amber-500/30 mb-3">
-                <h3 class="font-traditional text-amber-300 text-sm sm:text-base font-bold tracking-wide">Tamaso Ma Jyotir Gamaya</h3>
-                <button id="closeMeaningBtn" class="text-amber-400 hover:text-amber-200 text-xs px-2.5 py-1 rounded-lg bg-stone-900/70 border border-amber-500/40">✕ Close</button>
-            </div>
-            
-            <p class="text-amber-200/90 mb-3 italic text-xs">
-                "From darkness unto light, from ignorance unto wisdom, from mortality unto immortality."
-            </p>
-
-            <div class="space-y-3">
-                <div>
-                    <h4 class="font-semibold text-amber-300 mb-0.5">Why Deepavali is Celebrated Worldwide</h4>
-                    <p class="text-stone-300/90 text-xs leading-normal">
-                        Deepavali literally means <em>a continuous row of lamps</em> (<em>Deepa</em> = light, <em>Avali</em> = row). It commemorates Sri Rama's return to Ayodhya, Bhagwan Krishna's triumph over spiritual darkness (Narakasura), and the awakening of inner righteousness and abundance (Maha Lakshmi). It is a universal celebration of inner self-purification and new beginnings.
-                    </p>
-                </div>
-
-                <div>
-                    <h4 class="font-semibold text-amber-300 mb-0.5">The Environmental Sacredness of the Mitti Diya</h4>
-                    <p class="text-stone-300/90 text-xs leading-normal">
-                        Vedic tradition honors <em>Panchatatva</em> (the five sacred elements: Earth, Water, Fire, Air, and Space). A traditional earthen clay lamp (<em>Mitti ka Diya</em>) is crafted from river mud, fueled by natural sesame or mustard seed oil, and lighted with pure cotton. It is 100% biodegradable and honors Mother Earth (<em>Prakriti</em>) and all sentient life with zero toxic smoke or plastic waste.
-                    </p>
-                </div>
-
-                <div>
-                    <h4 class="font-semibold text-amber-300 mb-0.5">Lighting the Lamp Within</h4>
-                    <p class="text-stone-300/90 text-xs leading-normal">
-                        Just as a single lamp can kindle ten thousand others without diminishing its own flame, sharing compassion, kindness, and truth dispels darkness across the world. PELCHEY lets you keep a lamp glowing on your screen.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Bottom Traditional Cracker & Diya Arsenal Dock (Hidden in Big Pooja Diya Mode) -->
     <nav id="crackerDock">
         <div id="dockScroll" class="brass-panel rounded-3xl no-scrollbar">
             
@@ -359,45 +285,6 @@
                 <span class="text-[10px] font-semibold text-amber-200 mt-1">Phuljhari</span>
             </button>
 
-            <button data-tool="lotus" class="item-slot shrink-0 w-16 md:w-20 rounded-2xl py-2 px-1 flex flex-col items-center justify-center">
-                <svg class="w-7 h-7 md:w-9 md:h-9" viewBox="0 0 48 48" fill="none" stroke-linecap="round">
-                    <path stroke="#ff659f" stroke-width="3" d="M24 40Q5 40 4 17Q20 19 24 40Q44 40 44 17Q28 19 24 40M24 40Q7 23 24 5Q41 23 24 40Z"/>
-                </svg>
-                <span class="text-[10px] font-semibold text-amber-200 mt-1">Lotus</span>
-            </button>
-            <button data-tool="helix" class="item-slot shrink-0 w-16 md:w-20 rounded-2xl py-2 px-1 flex flex-col items-center justify-center">
-                <svg class="w-7 h-7 md:w-9 md:h-9" viewBox="0 0 48 48" fill="none" stroke-linecap="round">
-                    <path stroke="#53ecff" stroke-width="3" d="M11 5C11 20 37 28 37 43M37 5C37 20 11 28 11 43M15 10H33M15 38H33"/>
-                </svg>
-                <span class="text-[10px] font-semibold text-amber-200 mt-1">Helix</span>
-            </button>
-            <button data-tool="meteor" class="item-slot shrink-0 w-16 md:w-20 rounded-2xl py-2 px-1 flex flex-col items-center justify-center">
-                <svg class="w-7 h-7 md:w-9 md:h-9" viewBox="0 0 48 48" fill="none" stroke-linecap="round">
-                    <path stroke="#ffaf47" stroke-width="3" d="M6 35L31 10M18 35L42 11M28 38L41 25M4 32L9 37M16 32L21 37M26 35L31 40"/>
-                </svg>
-                <span class="text-[10px] font-semibold text-amber-200 mt-1">Meteors</span>
-            </button>
-            <button data-tool="fan" class="item-slot shrink-0 w-16 md:w-20 rounded-2xl py-2 px-1 flex flex-col items-center justify-center">
-                <svg class="w-7 h-7 md:w-9 md:h-9" viewBox="0 0 48 48" fill="none" stroke-linecap="round">
-                    <path stroke="#44e8d6" stroke-width="4" d="M23 41L5 15M24 41L14 9M24 41V6M24 41L34 9M25 41L43 15"/>
-                    <path stroke="#ffe697" stroke-width="4" d="M14 42H34"/>
-                </svg>
-                <span class="text-[10px] font-semibold text-amber-200 mt-1">Sky Fan</span>
-            </button>
-            <button data-tool="candle" title="Roman Candle" aria-label="Roman Candle" class="item-slot shrink-0 w-16 md:w-20 rounded-2xl py-2 px-1 flex flex-col items-center justify-center">
-                <svg class="w-7 h-7 md:w-9 md:h-9" viewBox="0 0 48 48" fill="none" stroke-linecap="round">
-                    <path stroke="#ff6499" stroke-width="4" d="M20 40V16H28V40ZM24 7V3M13 12L10 9M35 12L38 9"/>
-                    <path stroke="#ffe697" stroke-width="4" d="M14 42H34"/>
-                </svg>
-                <span class="text-[10px] font-semibold text-amber-200 mt-1">Candle</span>
-            </button>
-            <button data-tool="wheel" class="item-slot shrink-0 w-16 md:w-20 rounded-2xl py-2 px-1 flex flex-col items-center justify-center">
-                <svg class="w-7 h-7 md:w-9 md:h-9" viewBox="0 0 48 48" fill="none" stroke-linecap="round">
-                    <path stroke="#b891ff" stroke-width="4" d="M24 5V41M8 14L40 32M8 32L40 14M6 23A18 18 0 1 0 42 23A18 18 0 1 0 6 23"/>
-                    <path stroke="#ffe697" stroke-width="4" d="M14 42H34"/>
-                </svg>
-                <span class="text-[10px] font-semibold text-amber-200 mt-1">Star Wheel</span>
-            </button>
             <!-- 2. Mitti Diya -->
             <button data-tool="diya" class="item-slot shrink-0 w-16 md:w-20 rounded-2xl py-2 px-1 flex flex-col items-center justify-center">
                 <svg class="w-7 h-7 md:w-9 md:h-9" viewBox="0 0 48 48" fill="none">
@@ -580,6 +467,45 @@
                 </svg>
                 <span class="text-[10px] font-semibold text-amber-200 mt-1">Sky Mine</span>
             </button>
+            <button data-tool="lotus" class="item-slot shrink-0 w-16 md:w-20 rounded-2xl py-2 px-1 flex flex-col items-center justify-center">
+                <svg class="w-7 h-7 md:w-9 md:h-9" viewBox="0 0 48 48" fill="none" stroke-linecap="round">
+                    <path stroke="#ff659f" stroke-width="3" d="M24 40Q5 40 4 17Q20 19 24 40Q44 40 44 17Q28 19 24 40M24 40Q7 23 24 5Q41 23 24 40Z"/>
+                </svg>
+                <span class="text-[10px] font-semibold text-amber-200 mt-1">Lotus</span>
+            </button>
+            <button data-tool="helix" class="item-slot shrink-0 w-16 md:w-20 rounded-2xl py-2 px-1 flex flex-col items-center justify-center">
+                <svg class="w-7 h-7 md:w-9 md:h-9" viewBox="0 0 48 48" fill="none" stroke-linecap="round">
+                    <path stroke="#53ecff" stroke-width="3" d="M11 5C11 20 37 28 37 43M37 5C37 20 11 28 11 43M15 10H33M15 38H33"/>
+                </svg>
+                <span class="text-[10px] font-semibold text-amber-200 mt-1">Helix</span>
+            </button>
+            <button data-tool="meteor" class="item-slot shrink-0 w-16 md:w-20 rounded-2xl py-2 px-1 flex flex-col items-center justify-center">
+                <svg class="w-7 h-7 md:w-9 md:h-9" viewBox="0 0 48 48" fill="none" stroke-linecap="round">
+                    <path stroke="#ffaf47" stroke-width="3" d="M6 35L31 10M18 35L42 11M28 38L41 25M4 32L9 37M16 32L21 37M26 35L31 40"/>
+                </svg>
+                <span class="text-[10px] font-semibold text-amber-200 mt-1">Meteors</span>
+            </button>
+            <button data-tool="fan" class="item-slot shrink-0 w-16 md:w-20 rounded-2xl py-2 px-1 flex flex-col items-center justify-center">
+                <svg class="w-7 h-7 md:w-9 md:h-9" viewBox="0 0 48 48" fill="none" stroke-linecap="round">
+                    <path stroke="#44e8d6" stroke-width="4" d="M23 41L5 15M24 41L14 9M24 41V6M24 41L34 9M25 41L43 15"/>
+                    <path stroke="#ffe697" stroke-width="4" d="M14 42H34"/>
+                </svg>
+                <span class="text-[10px] font-semibold text-amber-200 mt-1">Sky Fan</span>
+            </button>
+            <button data-tool="candle" title="Roman Candle" aria-label="Roman Candle" class="item-slot shrink-0 w-16 md:w-20 rounded-2xl py-2 px-1 flex flex-col items-center justify-center">
+                <svg class="w-7 h-7 md:w-9 md:h-9" viewBox="0 0 48 48" fill="none" stroke-linecap="round">
+                    <path stroke="#ff6499" stroke-width="4" d="M20 40V16H28V40ZM24 7V3M13 12L10 9M35 12L38 9"/>
+                    <path stroke="#ffe697" stroke-width="4" d="M14 42H34"/>
+                </svg>
+                <span class="text-[10px] font-semibold text-amber-200 mt-1">Candle</span>
+            </button>
+            <button data-tool="wheel" class="item-slot shrink-0 w-16 md:w-20 rounded-2xl py-2 px-1 flex flex-col items-center justify-center">
+                <svg class="w-7 h-7 md:w-9 md:h-9" viewBox="0 0 48 48" fill="none" stroke-linecap="round">
+                    <path stroke="#b891ff" stroke-width="4" d="M24 5V41M8 14L40 32M8 32L40 14M6 23A18 18 0 1 0 42 23A18 18 0 1 0 6 23"/>
+                    <path stroke="#ffe697" stroke-width="4" d="M14 42H34"/>
+                </svg>
+                <span class="text-[10px] font-semibold text-amber-200 mt-1">Star Wheel</span>
+            </button>
 
         </div>
     </nav>
@@ -612,11 +538,18 @@
 
             init() {
                 if (this.ctx) {
-                    if (this.ctx.state === 'suspended') this.ctx.resume();
+                    if (!this.muted && ['suspended', 'interrupted'].includes(this.ctx.state)) {
+                        this.ctx.resume().catch(syncSoundButton);
+                    }
                     return;
                 }
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                this.ctx = new AudioCtx();
+                if (!AudioCtx) return;
+                try {
+                    this.ctx = new AudioCtx({latencyHint: 'interactive'});
+                } catch {
+                    return; // Retry on the next gesture if audio is unavailable at load.
+                }
 
                 // Create 2-second white noise buffer for fire, fuses, and explosions
                 const sampleRate = this.ctx.sampleRate;
@@ -656,6 +589,12 @@
                 this.verb.buffer = ir;
                 this.verb.connect(this.comp);
                 this.trainSources = new Set();
+                const onStateChange = () => {
+                    syncSoundButton();
+                    if (this.ctx.state === 'running' && !document.hidden) this.playFuseHiss(.25, .055);
+                };
+                this.ctx.addEventListener('statechange', onStateChange);
+                onStateChange();
             }
 
             // Route a node to the master bus with an optional echo send
@@ -940,34 +879,6 @@
                     this.route(gain, 0.05);
                     osc.start(now + idx * 0.05);
                     osc.stop(now + idx * 0.05 + 0.95);
-                });
-            }
-
-            // Sacred Temple Bell Resonance for Big Pooja Diya
-            // Sacred Indian Brass Temple Bell (Pooja Ghanti):
-            // Authentic bell bronze harmonics: 1180Hz (fundamental), 1870Hz, 2850Hz, 3720Hz, 4980Hz
-            playPoojaBell() {
-                if (this.muted || !this.ctx) return;
-                const now = this.ctx.currentTime;
-                const partials = [
-                    { freq: 1180, amp: 0.22, dur: 3.6 },
-                    { freq: 1870, amp: 0.14, dur: 2.8 },
-                    { freq: 2850, amp: 0.09, dur: 2.2 },
-                    { freq: 3720, amp: 0.06, dur: 1.6 },
-                    { freq: 4980, amp: 0.03, dur: 1.1 }
-                ];
-                partials.forEach(p => {
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(p.freq, now);
-                    osc.frequency.linearRampToValueAtTime(p.freq * 0.998, now + p.dur);
-                    gain.gain.setValueAtTime(p.amp, now);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + p.dur);
-                    osc.connect(gain);
-                    this.route(gain, 0.04);
-                    osc.start(now);
-                    osc.stop(now + p.dur + 0.05);
                 });
             }
 
@@ -1300,22 +1211,9 @@
         ];
 
         let activeTool = 'sparkler';
-        let appMode = 'courtyard'; // 'courtyard' | 'pooja'
         let pointer = { x: width * 0.12, y: height * 0.64, vx: 0, vy: 0, active: true };
         let screenFlash = 0;
         let screenFlashColor = '255, 195, 70';
-
-        // Big Sacred Pooja Diya State (Smooth Real-Time Fluid Flame Physics)
-        const poojaDiya = {
-            lit: true,
-            fuseProgress: 1,
-            time: 0,
-            windAngle: 0,
-            windVelocity: 0,
-            flameHeightScale: 1,
-            oilRipples: [],
-            incenseSmoke: []
-        };
 
         const sparks = [];
         const shockwaves = [];
@@ -3286,28 +3184,6 @@
             pointer.y = y;
             pointer.active = true;
 
-            // In Big Pooja Diya Mode: Tap near the wick to light or tap the bowl to ring the Pooja Bell & send golden ripples
-            if (appMode === 'pooja') {
-                const wickPos = getPoojaWickPos();
-                const distToWick = Math.hypot(x - wickPos.x, y - wickPos.y);
-                if (!poojaDiya.lit && distToWick < 95) {
-                    poojaDiya.lit = true;
-                    poojaDiya.flameHeightScale = 0.2;
-                    audio.playPoojaBell();
-                    for (let i = 0; i < 28; i++) {
-                        const ang = Math.random() * Math.PI * 2;
-                        const spd = 1.5 + Math.random() * 5;
-                        emitSpark(wickPos.x, wickPos.y, Math.cos(ang) * spd, Math.sin(ang) * spd - 1.5, '#FFD700', 2.4, 0.03, 0.04);
-                    }
-                } else if (poojaDiya.lit && distToWick < 130) {
-                    // Gently fan the flame & chime sacred bell on touch
-                    poojaDiya.windVelocity += (x < wickPos.x ? 0.14 : -0.14);
-                    audio.playPoojaBell();
-                    poojaDiya.oilRipples.push({ r: 4, alpha: 0.85 });
-                }
-                return;
-            }
-
             // 1. Pressing an unlit cracker/diya: a tap lights it, a drag moves it (decided on release / movement)
             const hit = pickItem(x, y);
             if (hit) {
@@ -3359,24 +3235,6 @@
             pointer.x = x;
             pointer.y = y;
             pointer.active = true;
-
-            if (appMode === 'pooja') {
-                const wickPos = getPoojaWickPos();
-                const dist = Math.hypot(x - wickPos.x, y - wickPos.y);
-                if (!poojaDiya.lit && dist < 75) {
-                    poojaDiya.lit = true;
-                    poojaDiya.flameHeightScale = 0.25;
-                    audio.playPoojaBell();
-                } else if (poojaDiya.lit && dist < 220) {
-                    // Passing hand or sparkler near the flame makes it sway smoothly like real air draft!
-                    poojaDiya.windVelocity += Math.max(-0.08, Math.min(0.08, dx * 0.003));
-                    // Devotional Aarti motion: emit golden prana sparkles following swirling touch
-                    if (pressed && Math.random() < 0.28) {
-                        emitSpark(x, y, (Math.random() - 0.5) * 1.5, (Math.random() - 0.5) * 1.5, '#FFD700', 1.8, 0.04, -0.02);
-                    }
-                }
-                return;
-            }
 
             if (dragCand) {
                 if (!dragMoved && Math.hypot(x - dragStartX, y - dragStartY) > 10) {
@@ -3443,10 +3301,6 @@
         }
 
         function updateTutorialContext() {
-            if (appMode === 'pooja') {
-                setTutorialHint('Touch wick to light • Swirl around flame to perform Aarti');
-                return;
-            }
             if (activeTool === 'sparkler') {
                 setTutorialHint('Tap a firecracker to light it • Drag to move');
             } else {
@@ -3460,61 +3314,6 @@
                 setTutorialHint(`Tap courtyard floor to place ${toolName} • Touch with sparkler to light`);
             }
         }
-
-        // Pooja Diya Meaning Card Toggle (Default collapsed)
-        const poojaMeaningContainer = document.getElementById('poojaMeaningContainer');
-        const poojaMeaningBtn = document.getElementById('poojaMeaningBtn');
-        const poojaMeaningCard = document.getElementById('poojaMeaningCard');
-        const meaningChevron = document.getElementById('meaningChevron');
-        const closeMeaningBtn = document.getElementById('closeMeaningBtn');
-
-        if (poojaMeaningBtn && poojaMeaningCard) {
-            poojaMeaningBtn.addEventListener('click', () => {
-                audio.init();
-                const isHidden = poojaMeaningCard.classList.contains('hidden');
-                if (isHidden) {
-                    poojaMeaningCard.classList.remove('hidden');
-                    if (meaningChevron) meaningChevron.classList.add('rotate-180');
-                } else {
-                    poojaMeaningCard.classList.add('hidden');
-                    if (meaningChevron) meaningChevron.classList.remove('rotate-180');
-                }
-            });
-        }
-
-        if (closeMeaningBtn && poojaMeaningCard) {
-            closeMeaningBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                poojaMeaningCard.classList.add('hidden');
-                if (meaningChevron) meaningChevron.classList.remove('rotate-180');
-            });
-        }
-
-        // Mode Switch Buttons (Courtyard vs Big Pooja Diya)
-        const courtyardModeBtn = document.getElementById('courtyardModeBtn');
-        const poojaModeBtn = document.getElementById('poojaModeBtn');
-        const crackerDock = document.getElementById('crackerDock');
-
-        courtyardModeBtn.addEventListener('click', () => {
-            audio.init();
-            appMode = 'courtyard';
-            courtyardModeBtn.classList.add('active');
-            poojaModeBtn.classList.remove('active');
-            crackerDock.classList.remove('dock-hidden'); updateTutorialContext();
-            if (poojaMeaningContainer) poojaMeaningContainer.classList.add('hidden');
-            if (poojaMeaningCard) poojaMeaningCard.classList.add('hidden');
-            if (meaningChevron) meaningChevron.classList.remove('rotate-180');
-        });
-
-        poojaModeBtn.addEventListener('click', () => {
-            audio.init();
-            appMode = 'pooja';
-            poojaModeBtn.classList.add('active');
-            courtyardModeBtn.classList.remove('active');
-            crackerDock.classList.add('dock-hidden'); updateTutorialContext();
-            if (poojaMeaningContainer) poojaMeaningContainer.classList.remove('hidden');
-            if (poojaDiya.lit) audio.playPoojaBell();
-        });
 
         // Tool Dock Selection
         const toolButtons = document.querySelectorAll('[data-tool]');
@@ -3619,24 +3418,41 @@
         const soundToggleBtn = document.getElementById('soundToggleBtn');
         const soundOnIcon = document.getElementById('soundOnIcon');
         const soundOffIcon = document.getElementById('soundOffIcon');
-        soundToggleBtn.addEventListener('click', () => {
+        // A browser may keep Web Audio suspended until a trusted user gesture.
+        const unlockHint = 'Tap anywhere for sound • Tap a firecracker to light it';
+        function syncSoundButton() {
+            const playing = audio.ctx?.state === 'running' && !audio.muted;
+            soundOnIcon.classList.toggle('hidden', !playing);
+            soundOffIcon.classList.toggle('hidden', playing);
+            soundToggleBtn.title = playing ? 'Mute sound' : 'Enable sound';
+            soundToggleBtn.setAttribute('aria-label', soundToggleBtn.title);
+            soundToggleBtn.setAttribute('aria-pressed', String(playing));
+            if (playing && tutorialHintText.textContent === unlockHint) updateTutorialContext();
+        }
+
+        function startSound() {
+            if (audio.muted || document.hidden) return;
             audio.init();
-            audio.muted = !audio.muted;
-            if (audio.muted && audio.stopTrains) audio.stopTrains();
-            soundOnIcon.classList.toggle('hidden', audio.muted);
-            soundOffIcon.classList.toggle('hidden', !audio.muted);
+            syncSoundButton();
+        }
+
+        for (const event of ['pointerdown', 'touchend', 'keydown', 'click']) {
+            window.addEventListener(event, e => {
+                if (!soundToggleBtn.contains(e.target) && audio.ctx?.state !== 'running') startSound();
+            }, {capture:true, passive:true});
+        }
+        soundToggleBtn.addEventListener('click', () => {
+            audio.muted = !audio.muted && audio.ctx?.state === 'running';
+            if (audio.muted) audio.stopTrains();
+            else startSound();
+            if (audio.masterLimiter) {
+                audio.masterLimiter.gain.setTargetAtTime(audio.muted ? 0 : .88, audio.ctx.currentTime, .005);
+                if (!audio.muted && audio.ctx.state === 'running') audio.playFuseHiss(.25, .055);
+            }
+            syncSoundButton();
         });
 
-        // Reset Button (In Pooja Mode: toggles unlit/lit so user can re-light the big Diya!)
-        document.getElementById('clearBtn').addEventListener('click', () => {
-            audio.init();
-            if (appMode === 'pooja') {
-                poojaDiya.lit = false;
-                poojaDiya.flameHeightScale = 0;
-            } else {
-                populateDefaultCourtyard();
-            }
-        });
+        document.getElementById('clearBtn').addEventListener('click', populateDefaultCourtyard);
 
         // High-Resolution Screenshot (Full Screen with All Elements)
         const screenshotBtn = document.getElementById('screenshotBtn');
@@ -3736,391 +3552,6 @@
                     setTimeout(() => updateTutorialContext(), 2500);
                 }
             });
-        }
-
-        /**
-         * ============================================================================
-         * 7. BIG SACRED POOJA DIYA RENDERER (Real-Time Multi-Layered Fluid Flame)
-         * ============================================================================
-         */
-        function getPoojaWickPos() {
-            const scale = Math.min(width, height) < 500 ? 0.78 : 1.05;
-            const cx = width / 2;
-            const cy = height * 0.62;
-            return {
-                x: cx + 78 * scale,
-                y: cy - 38 * scale,
-                scale,
-                cx,
-                cy
-            };
-        }
-
-        function drawPoojaDiyaScene() {
-            poojaDiya.time += 0.035;
-            const t = poojaDiya.time;
-            const { x: wickX, y: wickY, scale, cx, cy } = getPoojaWickPos();
-
-            // Spring-damper physics for air currents affecting the flame
-            const naturalDraft = Math.sin(t * 1.1) * 0.04 + Math.sin(t * 2.7) * 0.025 + Math.cos(t * 4.3) * 0.015;
-            const targetWind = naturalDraft;
-            poojaDiya.windVelocity += (targetWind - poojaDiya.windAngle) * 0.04;
-            poojaDiya.windVelocity *= 0.90; // Damping
-            poojaDiya.windAngle += poojaDiya.windVelocity;
-
-            if (poojaDiya.lit && poojaDiya.flameHeightScale < 1) {
-                poojaDiya.flameHeightScale = Math.min(1, poojaDiya.flameHeightScale + 0.035);
-            }
-
-            const lightPower = poojaDiya.lit ? poojaDiya.flameHeightScale : 0.04;
-            const breath = 1 + Math.sin(t * 3.2) * 0.035 + Math.cos(t * 5.8) * 0.015;
-
-            // 1. Deep Dark Sanctum Background with Warm Radial Room Illumination
-            ctx.fillStyle = '#040203';
-            ctx.fillRect(0, 0, width, height);
-
-            const roomGlowRadius = Math.max(width, height) * (0.75 * lightPower * breath);
-            if (roomGlowRadius > 5) {
-                const roomGrad = ctx.createRadialGradient(wickX, wickY - 60 * scale, 10, wickX, cy, roomGlowRadius);
-                roomGrad.addColorStop(0, `rgba(255, 195, 70, ${0.42 * lightPower})`);
-                roomGrad.addColorStop(0.35, `rgba(215, 85, 10, ${0.22 * lightPower})`);
-                roomGrad.addColorStop(0.7, `rgba(95, 22, 5, ${0.12 * lightPower})`);
-                roomGrad.addColorStop(1, 'rgba(4, 2, 3, 0)');
-                ctx.fillStyle = roomGrad;
-                ctx.fillRect(0, 0, width, height);
-            }
-
-            // 2. Rotating Sacred Brass Prabha Mandala Behind the Diya
-            ctx.save();
-            ctx.translate(cx, cy + 55 * scale);
-            ctx.scale(1, 0.36);
-            ctx.rotate(t * 0.08);
-            const mandalaAlpha = 0.12 + 0.25 * lightPower;
-            ctx.strokeStyle = `rgba(255, 195, 55, ${mandalaAlpha})`;
-            ctx.lineWidth = 2;
-            for (let i = 0; i < 16; i++) {
-                ctx.rotate(Math.PI / 8);
-                ctx.beginPath();
-                ctx.ellipse(110 * scale, 0, 68 * scale, 26 * scale, 0, 0, Math.PI * 2);
-                ctx.stroke();
-            }
-            ctx.beginPath();
-            ctx.arc(0, 0, 195 * scale, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-
-            // 3. Ornate Brass Pedestal Base
-            ctx.save();
-            ctx.translate(cx, cy);
-
-            // Floor shadow / golden reflection pool
-            const floorPool = ctx.createRadialGradient(0, 72 * scale, 10, 0, 72 * scale, 180 * scale);
-            floorPool.addColorStop(0, `rgba(255, 165, 30, ${0.35 * lightPower})`);
-            floorPool.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            ctx.fillStyle = floorPool;
-            ctx.beginPath();
-            ctx.ellipse(0, 72 * scale, 180 * scale, 42 * scale, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Brass Stem & Lotus Base
-            const brassGrad = ctx.createLinearGradient(-90 * scale, 0, 90 * scale, 0);
-            brassGrad.addColorStop(0, '#5C2209');
-            brassGrad.addColorStop(0.3, '#B45309');
-            brassGrad.addColorStop(0.5, '#F59E0B');
-            brassGrad.addColorStop(0.7, '#B45309');
-            brassGrad.addColorStop(1, '#451A03');
-
-            ctx.fillStyle = brassGrad;
-            ctx.strokeStyle = '#FDE047';
-            ctx.lineWidth = 1.8 * scale;
-            ctx.beginPath();
-            ctx.ellipse(0, 65 * scale, 78 * scale, 18 * scale, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            // Carved Diya Bowl (Deep Terracotta & Brass Rim)
-            const bowlGrad = ctx.createLinearGradient(-110 * scale, -35 * scale, 110 * scale, 55 * scale);
-            bowlGrad.addColorStop(0, '#7C2D12');
-            bowlGrad.addColorStop(0.45, '#B83B14');
-            bowlGrad.addColorStop(0.8, '#7C2D12');
-            bowlGrad.addColorStop(1, '#431407');
-
-            ctx.fillStyle = bowlGrad;
-            ctx.strokeStyle = '#FBBF24';
-            ctx.lineWidth = 2.5 * scale;
-            ctx.beginPath();
-            ctx.moveTo(-105 * scale, -28 * scale);
-            ctx.bezierCurveTo(-95 * scale, 52 * scale, 85 * scale, 58 * scale, 112 * scale, -32 * scale);
-            ctx.lineTo(75 * scale, -36 * scale);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            // Decorative Carved Lotus Petals on Diya Bowl
-            ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
-            ctx.lineWidth = 1.5 * scale;
-            for (let i = -3; i <= 3; i++) {
-                const px = i * 24 * scale;
-                ctx.beginPath();
-                ctx.moveTo(px, -18 * scale);
-                ctx.quadraticCurveTo(px, 24 * scale, px * 0.6, 36 * scale);
-                ctx.stroke();
-            }
-
-            // Warm Ghee / Sesame Oil Reservoir Inside the Diya
-            const oilGrad = ctx.createRadialGradient(45 * scale, -30 * scale, 5, 0, -30 * scale, 105 * scale);
-            oilGrad.addColorStop(0, poojaDiya.lit ? '#F59E0B' : '#78350F');
-            oilGrad.addColorStop(0.55, '#7C2D12');
-            oilGrad.addColorStop(1, '#3B0D04');
-
-            ctx.fillStyle = oilGrad;
-            ctx.strokeStyle = '#FFD700';
-            ctx.lineWidth = 3 * scale;
-            ctx.beginPath();
-            ctx.ellipse(4 * scale, -30 * scale, 106 * scale, 22 * scale, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            // Floating Sacred Marigold & Jasmine Petals in the Holy Reservoir
-            const petals = [
-                { a: t * 0.12 + 0.5, rx: 74, ry: 16, type: 'marigold', sz: 9 },
-                { a: t * 0.12 + 1.8, rx: 55, ry: 12, type: 'jasmine', sz: 7 },
-                { a: t * 0.12 + 3.1, rx: 84, ry: 18, type: 'marigold', sz: 10 },
-                { a: t * 0.12 + 4.3, rx: 62, ry: 14, type: 'jasmine', sz: 8 },
-                { a: t * 0.12 + 5.4, rx: 78, ry: 17, type: 'marigold', sz: 9 }
-            ];
-            petals.forEach(p => {
-                const px = Math.cos(p.a) * p.rx * scale;
-                const py = (-30 + Math.sin(p.a) * p.ry) * scale;
-                ctx.save();
-                ctx.translate(px, py);
-                if (p.type === 'marigold') {
-                    // Bright layered saffron marigold flower
-                    ctx.fillStyle = '#EA580C';
-                    for (let f = 0; f < 6; f++) {
-                        ctx.rotate(Math.PI / 3);
-                        ctx.beginPath();
-                        ctx.ellipse(p.sz * 0.45 * scale, 0, p.sz * 0.5 * scale, p.sz * 0.3 * scale, 0, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                    ctx.fillStyle = '#FBBF24';
-                    ctx.beginPath();
-                    ctx.arc(0, 0, p.sz * 0.35 * scale, 0, Math.PI * 2);
-                    ctx.fill();
-                } else {
-                    // Delicate 5-petal white jasmine flower with golden center
-                    ctx.fillStyle = '#FFFDF0';
-                    for (let f = 0; f < 5; f++) {
-                        ctx.rotate((Math.PI * 2) / 5);
-                        ctx.beginPath();
-                        ctx.ellipse(p.sz * 0.5 * scale, 0, p.sz * 0.45 * scale, p.sz * 0.22 * scale, 0, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                    ctx.fillStyle = '#FEF08A';
-                    ctx.beginPath();
-                    ctx.arc(0, 0, p.sz * 0.25 * scale, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-                ctx.restore();
-            });
-
-            // Sacred Brass Incense Stick Holder & Agarbatti on the Left
-            const agX = -135 * scale;
-            const agY = 50 * scale;
-            // Holder
-            ctx.fillStyle = '#B45309';
-            ctx.strokeStyle = '#FDE047';
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.ellipse(agX, agY, 14 * scale, 4.5 * scale, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-            // Stick
-            ctx.strokeStyle = '#78350F';
-            ctx.lineWidth = 2 * scale;
-            ctx.beginPath();
-            ctx.moveTo(agX, agY);
-            ctx.lineTo(agX - 22 * scale, agY - 78 * scale);
-            ctx.stroke();
-            // Burning ember tip
-            const emberX = agX - 22 * scale;
-            const emberY = agY - 78 * scale;
-            ctx.fillStyle = '#FF3B00';
-            ctx.beginPath();
-            ctx.arc(emberX, emberY, 2.5 * scale, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Emit delicate incense smoke curls
-            if (Math.random() < 0.4) {
-                poojaDiya.incenseSmoke.push({
-                    x: emberX,
-                    y: emberY,
-                    vx: -0.2 + (Math.random() - 0.5) * 0.4 + poojaDiya.windAngle * 1.5,
-                    vy: -1.2 - Math.random() * 0.6,
-                    r: 3 * scale,
-                    alpha: 0.45,
-                    seed: Math.random() * 10
-                });
-            }
-
-            // Draw incense smoke curls
-            for (let i = poojaDiya.incenseSmoke.length - 1; i >= 0; i--) {
-                const sm = poojaDiya.incenseSmoke[i];
-                sm.y += sm.vy;
-                sm.x += sm.vx + Math.sin(t * 2 + sm.seed) * 0.45;
-                sm.r += 0.45 * scale;
-                sm.alpha -= 0.0055;
-                if (sm.alpha <= 0) {
-                    poojaDiya.incenseSmoke.splice(i, 1);
-                    continue;
-                }
-                ctx.fillStyle = `rgba(255, 230, 200, ${sm.alpha * 0.6})`;
-                ctx.beginPath();
-                ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // Oil Surface Shimmer Ripples
-            for (let i = poojaDiya.oilRipples.length - 1; i >= 0; i--) {
-                const rp = poojaDiya.oilRipples[i];
-                rp.r += 1.4;
-                rp.alpha -= 0.018;
-                if (rp.alpha <= 0) {
-                    poojaDiya.oilRipples.splice(i, 1);
-                    continue;
-                }
-                ctx.strokeStyle = `rgba(255, 230, 130, ${rp.alpha})`;
-                ctx.lineWidth = 1.2;
-                ctx.beginPath();
-                ctx.ellipse(25 * scale, -30 * scale, rp.r * scale, rp.r * 0.22 * scale, 0, 0, Math.PI * 2);
-                ctx.stroke();
-            }
-
-            // Thick Braided Cotton Wick Emerging from Spout
-            ctx.strokeStyle = poojaDiya.lit ? '#451A03' : '#FEF08A';
-            ctx.lineWidth = 6.5 * scale;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(48 * scale, -28 * scale);
-            ctx.quadraticCurveTo(68 * scale, -32 * scale, 78 * scale, -38 * scale);
-            ctx.stroke();
-
-            // Glowing Ember Tip on Wick
-            if (poojaDiya.lit) {
-                ctx.fillStyle = '#FF4500';
-                ctx.beginPath();
-                ctx.arc(78 * scale, -38 * scale, 4.5 * scale, 0, Math.PI * 2);
-                ctx.fill();
-            } else {
-                // Pulsing ring inviting user to touch wick with Phuljhari
-                const pulse = (8 + Math.sin(t * 4) * 3) * scale;
-                ctx.strokeStyle = 'rgba(255, 215, 0, 0.75)';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.arc(78 * scale, -38 * scale, pulse, 0, Math.PI * 2);
-                ctx.stroke();
-            }
-            ctx.restore();
-
-            // 4. REAL-TIME MULTI-LAYERED FLUID FLAME ANIMATION
-            if (poojaDiya.lit && poojaDiya.flameHeightScale > 0.01) {
-                ctx.save();
-                ctx.globalCompositeOperation = 'lighter';
-
-                const fh = 155 * scale * poojaDiya.flameHeightScale * breath;
-                const fw = 36 * scale * poojaDiya.flameHeightScale;
-
-                // Smooth organic multi-harmonic wave along the height of the flame
-                const tipSwayX = Math.sin(t * 3.4) * 9 * scale
-                              + Math.cos(t * 6.1) * 4.5 * scale
-                              + poojaDiya.windAngle * 190 * scale;
-                const midSwayX = Math.sin(t * 3.4 - 0.7) * 4 * scale
-                              + poojaDiya.windAngle * 75 * scale;
-                const tipStretchY = Math.sin(t * 5.2) * 7 * scale;
-
-                // Soft bloom halo around the entire flame
-                const haloGrad = ctx.createRadialGradient(
-                    wickX + midSwayX, wickY - fh * 0.45, 4,
-                    wickX + midSwayX, wickY - fh * 0.45, fh * 1.45
-                );
-                haloGrad.addColorStop(0, 'rgba(255, 210, 90, 0.55)');
-                haloGrad.addColorStop(0.4, 'rgba(255, 105, 0, 0.22)');
-                haloGrad.addColorStop(1, 'rgba(255, 50, 0, 0)');
-                ctx.fillStyle = haloGrad;
-                ctx.beginPath();
-                ctx.arc(wickX + midSwayX, wickY - fh * 0.45, fh * 1.45, 0, Math.PI * 2);
-                ctx.fill();
-
-                // Helper to draw smooth Bezier teardrop flame layers
-                const drawFlameLayer = (widthScale, heightScale, swayFactor, gradColors) => {
-                    const lw = fw * widthScale;
-                    const lh = (fh + tipStretchY) * heightScale;
-                    const tx = wickX + tipSwayX * swayFactor;
-                    const ty = wickY - lh;
-                    const mx = wickX + midSwayX * swayFactor;
-
-                    const g = ctx.createLinearGradient(wickX, wickY + 8 * scale, tx, ty);
-                    gradColors.forEach(([stop, col]) => g.addColorStop(stop, col));
-
-                    ctx.fillStyle = g;
-                    ctx.beginPath();
-                    ctx.moveTo(wickX, wickY + 4 * scale);
-                    // Left belly to tip
-                    ctx.bezierCurveTo(
-                        wickX - lw * 1.15, wickY - lh * 0.22,
-                        mx - lw * 0.65, wickY - lh * 0.72,
-                        tx, ty
-                    );
-                    // Tip back down right belly
-                    ctx.bezierCurveTo(
-                        mx + lw * 0.65, wickY - lh * 0.72,
-                        wickX + lw * 1.15, wickY - lh * 0.22,
-                        wickX, wickY + 4 * scale
-                    );
-                    ctx.closePath();
-                    ctx.fill();
-                };
-
-                // Layer 1: Outer Deep Saffron-Crimson Aura
-                drawFlameLayer(1.22, 1.06, 1.08, [
-                    [0, 'rgba(255, 60, 0, 0.15)'],
-                    [0.3, 'rgba(255, 95, 0, 0.65)'],
-                    [0.85, 'rgba(255, 160, 20, 0.35)'],
-                    [1, 'rgba(255, 200, 50, 0)']
-                ]);
-
-                // Layer 2: Primary Rich Golden-Marigold Body
-                drawFlameLayer(0.92, 0.94, 0.95, [
-                    [0, 'rgba(30, 90, 255, 0.45)'], // Subtle oxygen-rich blue base near wick
-                    [0.18, 'rgba(255, 140, 0, 0.88)'],
-                    [0.65, 'rgba(255, 215, 40, 0.92)'],
-                    [1, 'rgba(255, 240, 150, 0.1)']
-                ]);
-
-                // Layer 3: Radiant White-Hot Inner Core
-                drawFlameLayer(0.52, 0.66, 0.7, [
-                    [0, 'rgba(120, 180, 255, 0.55)'],
-                    [0.25, 'rgba(255, 250, 220, 0.98)'],
-                    [0.8, 'rgba(255, 240, 170, 0.85)'],
-                    [1, 'rgba(255, 220, 100, 0)']
-                ]);
-
-                // Occasional gentle sacred prana embers floating upward from the flame tip
-                if (Math.random() < 0.14) {
-                    emitSpark(
-                        wickX + tipSwayX * 0.8 + (Math.random() - 0.5) * 6,
-                        wickY - fh * 0.85,
-                        (Math.random() - 0.5) * 0.45 + poojaDiya.windAngle * 2,
-                        -1.1 - Math.random() * 1.1,
-                        '#FFD700',
-                        1.8,
-                        0.018,
-                        -0.015
-                    );
-                }
-
-                ctx.restore();
-            }
         }
 
         /**
@@ -4325,7 +3756,7 @@
                 }
             }
 
-            if (Math.random() < 0.22) {
+            if (audio.ctx?.state === 'running' && Math.random() < 0.22) {
                 audio.playSparkPop(3600 + Math.random() * 600, 0.016);
             }
 
@@ -4361,10 +3792,8 @@
         let lastFrame = 0, accumulated = 0, frameCost = stepMs;
 
         function advanceSimulation() {
-            if (appMode === 'courtyard') {
-                for (const item of items) {
-                    if (item.state !== 'done') item.update();
-                }
+            for (const item of items) {
+                if (item.state !== 'done') item.update();
             }
             for (let i = aerialShells.length - 1; i >= 0; i--) {
                 aerialShells[i].update();
@@ -4408,42 +3837,38 @@
                 accumulated -= stepMs;
             } while (accumulated >= stepMs - .5);
 
-            if (appMode === 'pooja') {
-                drawPoojaDiyaScene();
-            } else {
-                // Count active Diyas for real-time room brightness
-                let litDiyas = 0;
-                for (let i = items.length - 1; i >= 0; i--) {
-                    if (items[i].type === 'diya' && items[i].state === 'active') litDiyas++;
-                    if (items[i].state === 'done') items.splice(i, 1);
-                }
+            // Count active Diyas for real-time room brightness
+            let litDiyas = 0;
+            for (let i = items.length - 1; i >= 0; i--) {
+                if (items[i].type === 'diya' && items[i].state === 'active') litDiyas++;
+                if (items[i].state === 'done') items.splice(i, 1);
+            }
 
-                drawBackgroundAndCourtyard(litDiyas);
-                drawDynamicSceneLighting();
+            drawBackgroundAndCourtyard(litDiyas);
+            drawDynamicSceneLighting();
 
-                // Update & Render Items (Diyas & Crackers)
-                for (const item of items) {
-                    if (item.dragging) {
-                        ctx.save();
-                        ctx.globalAlpha = 0.8;
-                        item.draw(ctx);
-                        ctx.restore();
-                    } else {
-                        item.draw(ctx);
-                    }
-                }
-                if (dropPreview || (dragItem && dragMoved)) {
-                    const px = dropPreview ? dropPreview.x : dragItem.x;
-                    const py = dropPreview ? dropPreview.y : dragItem.y;
+            // Update & Render Items (Diyas & Crackers)
+            for (const item of items) {
+                if (item.dragging) {
                     ctx.save();
-                    ctx.strokeStyle = 'rgba(255, 215, 0, 0.55)';
-                    ctx.lineWidth = 2;
-                    ctx.setLineDash([6, 5]);
-                    ctx.beginPath();
-                    ctx.ellipse(px, py + 4, 30, 11, 0, 0, Math.PI * 2);
-                    ctx.stroke();
+                    ctx.globalAlpha = 0.8;
+                    item.draw(ctx);
                     ctx.restore();
+                } else {
+                    item.draw(ctx);
                 }
+            }
+            if (dropPreview || (dragItem && dragMoved)) {
+                const px = dropPreview ? dropPreview.x : dragItem.x;
+                const py = dropPreview ? dropPreview.y : dragItem.y;
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255, 215, 0, 0.55)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 5]);
+                ctx.beginPath();
+                ctx.ellipse(px, py + 4, 30, 11, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
             }
 
             // Update & Render Shockwaves, Aerial Shells, and Sparks with Additive Blending
@@ -4455,10 +3880,7 @@
             ctx.save();
             for (const spark of sparks) spark.draw(ctx);
             ctx.restore();
-            // Show live Phuljhari in Courtyard mode, or in Pooja mode when the big Diya is unlit
-            if (appMode === 'courtyard' || !poojaDiya.lit) {
-                drawLivePhuljhari();
-            }
+            drawLivePhuljhari();
             ctx.restore();
 
             const cost = Math.max(stepMs, performance.now() - start, elapsed < 100 ? elapsed : 0);
@@ -4469,6 +3891,8 @@
             resizeCanvas();
             populateDefaultCourtyard();
             updateDockFade();
+            startSound();
+            if (audio.ctx && audio.ctx.state !== 'running') setTutorialHint(unlockHint, true);
             animate();
         });
         // Re-align once fonts/styles have settled so the dock height is exact
@@ -4483,7 +3907,8 @@
         })();
         document.addEventListener('visibilitychange', async () => {
             // keep sound in step with the frozen animation while the tab is hidden
-            if (audio.ctx) { try { document.hidden ? audio.ctx.suspend() : audio.ctx.resume(); } catch (e) {} }
+            if (document.hidden) audio.ctx?.suspend().catch(syncSoundButton);
+            else startSound();
             if (document.visibilityState === 'visible') {
                 try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {}
             }
@@ -4496,8 +3921,6 @@
         }
         ['pointerdown', 'pointermove', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, wakeUI, { passive: true }));
         wakeUI();
-        // iOS only unlocks audio on touchend
-        window.addEventListener('touchend', () => audio.init(), { passive: true });
     </script>
 
         <!-- PWA Install Banner -->

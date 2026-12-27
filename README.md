@@ -18,7 +18,8 @@ Take a break and light up the SRM AP skyline. No timers, no scores, just firewor
 
 - **Tap** a firecracker to light it or **drag** it to a new spot.
 - **Pick** a firework from the tray and tap the courtyard to place it.
-- **Try** Helix and Lotus together, then launch Meteors for a golden finish.
+- **Scroll to the end** of the tray for Lotus, Helix, Meteors, Sky Fan, Candle and Star Wheel.
+- **Sound** starts automatically where supported. If the speaker is crossed out at launch, tap once to enable it.
 
 ## 🎨 How we built PELCHEY
 

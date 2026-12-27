@@ -1,8 +1,8 @@
-const CACHE_NAME = 'pelchey-v3.4';
+const CACHE_NAME = 'pelchey-v3.5';
 const ASSETS = [
   './',
   './index.html',
-  './utilities.css?v=3.4', './courtyard.js?v=3.4', './about.html', './pages.css?v=3.4', './pelchey.css?v=3.4',
+  './utilities.css?v=3.5', './courtyard.js?v=3.5', './about.html', './pages.css?v=3.5', './pelchey.css?v=3.5',
   './html2canvas.min.js',
   './manifest.json',
   './favicon.svg',
