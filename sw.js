@@ -1,8 +1,8 @@
-const CACHE_NAME = 'jwala-diwali-v3.0';
+const CACHE_NAME = 'pelchey-v3.0';
 const ASSETS = [
   './',
   './index.html',
-  './utilities.css', './rush.html', './about.html', './pages.css', './rush.js', './bowl.svg',
+  './utilities.css', './courtyard.js', './about.html', './pages.css', './pelchey.css',
   './html2canvas.min.js',
   './manifest.json',
   './favicon.svg',

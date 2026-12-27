@@ -1,12 +1,12 @@
 {
-  "name": "Jwala — Pure Light Diwali & Pooja Diya",
-  "short_name": "Jwala Diwali",
-  "description": "An interactive festival courtyard and virtual pooja diya celebrating Deepavali with light and sound alone. Zero smoke. Zero pollution.",
+  "name": "PELCHEY · Virtual Fireworks Playground",
+  "short_name": "PELCHEY",
+  "description": "Take a quick break with PELCHEY. Light virtual firecrackers, launch rockets and paint the night sky on your phone or laptop. No timers, scores or cleanup.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0a0705",
-  "theme_color": "#b45309",
+  "background_color": "#060921",
+  "theme_color": "#211d40",
   "icons": [
     {
       "src": "favicon.svg",

@@ -1,19 +1,11 @@
-# Jwala Diwali
-[Play on Vercel](https://jwala-diwali.vercel.app/) · [Diya Rush](https://jwala-diwali.vercel.app/rush.html) · [About](https://jwala-diwali.vercel.app/about.html)
+# PELCHEY · పేల్చేయ్
+[Play on Vercel](https://pelchey.vercel.app/) · [About](https://pelchey.vercel.app/about.html)
 
 Created by [Shanmukh Reddy](https://github.com/shanmukhreddy-7) using [Razeltech’s Jwala](https://github.com/razeltech/diwali) as the base.
 
-In Diya Rush, tap the highlighted lamp or press its number. Each hit earns one point. Picking a different unlit lamp costs one point, down to zero. Clear all nine to refresh the board. The best 30-second score stays in this browser.
+PELCHEY is a virtual fireworks playground for a quick break after work or classes. Tap a firecracker to light it, drag it to move it, or pick a new one from the tray and tap an empty spot on the terrace. Reset to restore the courtyard. There are no timers or scores.
 
 Run locally with `python3 -m http.server 8080`. After changing utility classes, rebuild the bundled stylesheet with `npx tailwindcss@3.4.17 --content ./index.html -o utilities.css --minify` and bump the cache version in sw.js.
-
-## Overview
-
-Jwala (ज्वाला) represents the sacred flame. Deepavali marks the timeless celebration of illumination overcoming obscurity. Jwala delivers the visceral ambiance, kinetic energy, and acoustic richness of a classic Diwali courtyard directly within modern web browsers.
-
-Every flame, spark, ballistic trail, and concussive sound wave is synthesized live using HTML5 Canvas physics and the Web Audio API. No external image sprites, media files, or server runtimes are loaded.
-
----
 
 ## Interactive Courtyard Arsenal
 
@@ -21,6 +13,9 @@ The interactive arsenal provides authentic representations of traditional Indian
 
 | Instrument | Class | Mechanics & Visual Character |
 |---|---|---|
+| **Sky Fan** | Aerial | Seven staggered shells spread out along ballistic arcs. |
+| **Roman Candle** | Comets | Eight coloured stars climb, slow and split near their highest point. |
+| **Star Wheel** | Spinner | Opposing jets emit tangential sparks as the wheel accelerates and winds down. |
 | **Phuljhari** | Ignitor / Sparkler | Handheld sparkler emitting continuous micro-sparks with dynamic light propagation and velocity wake trails. Primary torch for all fuses. |
 | **Mitti Diya** | Traditional Lamp | Terracotta oil lamp with realistic fluid flame convection, teardrop combustion core, and ambient courtyard warmth. |
 | **Chakri** | Ground Spinner | High-rpm ground-spinning disc generating tangential centrifugal spark spirals and ground scorch glow. |
@@ -95,7 +90,7 @@ A minimalist, meditative sanctum centering on a large ceremonial brass lamp:
 ## Technical Architecture
 
 ```
-jwala-diwali/
+pelchey/
 ├── index.html              # Unified application runtime (Canvas, Web Audio, UI)
 ├── banner.svg              # Vector showcase banner for repository and previews
 ├── favicon.svg             # Vector Diya emblem icon
@@ -105,7 +100,7 @@ jwala-diwali/
 ├── robots.txt              # Search engine crawler instructions
 ├── sitemap.xml             # Canonical XML sitemap for SEO discovery
 ├── .nojekyll               # GitHub Pages Jekyll bypass flag
-├── rush.html, rush.js      # Timed lamp challenge
+├── courtyard.js, pelchey.css # Skyline, launchers and interface
 ├── about.html, pages.css   # Credits and shared page styling
 ├── utilities.css           # Compiled Tailwind utilities
 └── README.md               # Project documentation
