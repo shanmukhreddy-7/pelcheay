@@ -1,8 +1,8 @@
-const CACHE_NAME = 'pelchey-v3.3';
+const CACHE_NAME = 'pelchey-v3.4';
 const ASSETS = [
   './',
   './index.html',
-  './utilities.css', './courtyard.js', './about.html', './pages.css', './pelchey.css',
+  './utilities.css?v=3.4', './courtyard.js?v=3.4', './about.html', './pages.css?v=3.4', './pelchey.css?v=3.4',
   './html2canvas.min.js',
   './manifest.json',
   './favicon.svg',
@@ -10,58 +10,45 @@ const ASSETS = [
   './banner.svg'
 ];
 
-self.addEventListener('install', (e) => {
-  self.skipWaiting();
-  e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(ASSETS.map(path => new Request(path, {cache: 'reload'})));
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) => Promise.all(
-      keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-    )).then(() => self.clients.claim())
-  );
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith('pelchey-v') && key !== CACHE_NAME)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
+// Prefer current game files online. Keep only known assets for offline play.
+const files = new Set(ASSETS.map(path => new URL(path, self.location.href).href));
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.mode === 'navigate') url.search = '';
+  if (!files.has(url.href)) return;
 
-  const url = new URL(e.request.url);
-
-  // Network-First for HTML navigation requests:
-  // If online, fetches latest updates immediately and refreshes the cache.
-  // If offline, seamlessly serves the cached index.html.
-  if (e.request.mode === 'navigate' || e.request.destination === 'document' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html')) {
-    e.respondWith(
-      fetch(e.request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
-          }
-          return response;
-        })
-        .catch(() => caches.match(e.request).then((cached) => cached || caches.match('./index.html')))
-    );
-    return;
-  }
-
-  // Stale-While-Revalidate for images, assets, and icons:
-  // Instant load from cache + transparent background refresh from network.
-  e.respondWith(
-    caches.match(e.request).then((cached) => {
-      const fetchPromise = fetch(e.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
-          }
-          return networkResponse;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
-  );
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    let response;
+    try {
+      response = await fetch(request, {cache: 'no-cache'});
+    } catch {
+      return (await cache.match(url.href)) || Response.error();
+    }
+    if (response.ok) {
+      event.waitUntil(cache.put(url.href, response.clone()));
+    } else if (response.status >= 500) {
+      return (await cache.match(url.href)) || response;
+    }
+    return response;
+  })());
 });
